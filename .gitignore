@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+dataset/adaptive/
+.DS_Store
+out/
+*.log.tmp
+.idea/
+.vscode/
+demo_out/
