@@ -93,7 +93,7 @@ pip install -r requirements.txt
 sh run_all.sh
 ```
 
-With no arguments this is a dry run with built-in simulated models: it needs no API key, takes about two minutes, and writes to `demo_out/` so the committed results are untouched. It runs the tests, the mutation test, builds and verifies the dataset, evaluates, searches for breaking points and writes the report.
+With no arguments this is a dry run with built-in simulated models: it needs no API key, takes about six minutes on a laptop, and writes to `demo_out/` so the committed results are untouched. It runs the tests, the mutation test, builds and verifies the dataset, evaluates, searches for breaking points and writes the report.
 
 Or with Docker:
 
