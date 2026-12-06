@@ -1,0 +1,3429 @@
+{
+  "model": "gemini:gemini-4-hydrogen",
+  "batch": 8,
+  "threshold": 0.6,
+  "margin_over_chance": 0.25,
+  "seed": 2026,
+  "results": [
+    {
+      "family": "circle_count",
+      "breaking_point": 5,
+      "max_level": 12,
+      "reached_top": false,
+      "trace": [
+        {
+          "level": 1,
+          "asked": 8,
+          "correct": 8,
+          "chance": 0.333,
+          "passed": true,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "circle_count-L01-000-adaptive-base",
+              "answer": "5",
+              "said": "5",
+              "correct": true
+            },
+            {
+              "item": "circle_count-L01-001-adaptive-base",
+              "answer": "4",
+              "said": "4",
+              "correct": true
+            },
+            {
+              "item": "circle_count-L01-002-adaptive-base",
+              "answer": "5",
+              "said": "5",
+              "correct": true
+            },
+            {
+              "item": "circle_count-L01-003-adaptive-base",
+              "answer": "5",
+              "said": "5",
+              "correct": true
+            },
+            {
+              "item": "circle_count-L01-004-adaptive-base",
+              "answer": "5",
+              "said": "5",
+              "correct": true
+            },
+            {
+              "item": "circle_count-L01-005-adaptive-base",
+              "answer": "4",
+              "said": "4",
+              "correct": true
+            },
+            {
+              "item": "circle_count-L01-006-adaptive-base",
+              "answer": "4",
+              "said": "4",
+              "correct": true
+            },
+            {
+              "item": "circle_count-L01-007-adaptive-base",
+              "answer": "5",
+              "said": "5",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "asked": 8,
+          "correct": 8,
+          "chance": 0.333,
+          "passed": true,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "circle_count-L02-008-adaptive-base",
+              "answer": "5",
+              "said": "5",
+              "correct": true
+            },
+            {
+              "item": "circle_count-L02-009-adaptive-base",
+              "answer": "7",
+              "said": "7",
+              "correct": true
+            },
+            {
+              "item": "circle_count-L02-010-adaptive-base",
+              "answer": "6",
+              "said": "6",
+              "correct": true
+            },
+            {
+              "item": "circle_count-L02-011-adaptive-base",
+              "answer": "7",
+              "said": "7",
+              "correct": true
+            },
+            {
+              "item": "circle_count-L02-012-adaptive-base",
+              "answer": "6",
+              "said": "6",
+              "correct": true
+            },
+            {
+              "item": "circle_count-L02-013-adaptive-base",
+              "answer": "5",
+              "said": "5",
+              "correct": true
+            },
+            {
+              "item": "circle_count-L02-014-adaptive-base",
+              "answer": "6",
+              "said": "6",
+              "correct": true
+            },
+            {
+              "item": "circle_count-L02-015-adaptive-base",
+              "answer": "6",
+              "said": "6",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "asked": 8,
+          "correct": 7,
+          "chance": 0.333,
+          "passed": true,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "circle_count-L03-016-adaptive-base",
+              "answer": "7",
+              "said": "7",
+              "correct": true
+            },
+            {
+              "item": "circle_count-L03-017-adaptive-base",
+              "answer": "7",
+              "said": "7",
+              "correct": true
+            },
+            {
+              "item": "circle_count-L03-018-adaptive-base",
+              "answer": "8",
+              "said": "8",
+              "correct": true
+            },
+            {
+              "item": "circle_count-L03-019-adaptive-base",
+              "answer": "9",
+              "said": "8",
+              "correct": false
+            },
+            {
+              "item": "circle_count-L03-020-adaptive-base",
+              "answer": "8",
+              "said": "8",
+              "correct": true
+            },
+            {
+              "item": "circle_count-L03-021-adaptive-base",
+              "answer": "9",
+              "said": "9",
+              "correct": true
+            },
+            {
+              "item": "circle_count-L03-022-adaptive-base",
+              "answer": "9",
+              "said": "9",
+              "correct": true
+            },
+            {
+              "item": "circle_count-L03-023-adaptive-base",
+              "answer": "9",
+              "said": "9",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "level": 4,
+          "asked": 8,
+          "correct": 7,
+          "chance": 0.333,
+          "passed": true,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "circle_count-L04-024-adaptive-base",
+              "answer": "9",
+              "said": "9",
+              "correct": true
+            },
+            {
+              "item": "circle_count-L04-025-adaptive-base",
+              "answer": "10",
+              "said": "10",
+              "correct": true
+            },
+            {
+              "item": "circle_count-L04-026-adaptive-base",
+              "answer": "9",
+              "said": "9",
+              "correct": true
+            },
+            {
+              "item": "circle_count-L04-027-adaptive-base",
+              "answer": "10",
+              "said": "10",
+              "correct": true
+            },
+            {
+              "item": "circle_count-L04-028-adaptive-base",
+              "answer": "9",
+              "said": "8",
+              "correct": false
+            },
+            {
+              "item": "circle_count-L04-029-adaptive-base",
+              "answer": "9",
+              "said": "9",
+              "correct": true
+            },
+            {
+              "item": "circle_count-L04-030-adaptive-base",
+              "answer": "10",
+              "said": "10",
+              "correct": true
+            },
+            {
+              "item": "circle_count-L04-031-adaptive-base",
+              "answer": "10",
+              "said": "10",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "level": 5,
+          "asked": 8,
+          "correct": 5,
+          "chance": 0.333,
+          "passed": true,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "circle_count-L05-032-adaptive-base",
+              "answer": "12",
+              "said": "12",
+              "correct": true
+            },
+            {
+              "item": "circle_count-L05-033-adaptive-base",
+              "answer": "12",
+              "said": "12",
+              "correct": true
+            },
+            {
+              "item": "circle_count-L05-034-adaptive-base",
+              "answer": "11",
+              "said": "11",
+              "correct": true
+            },
+            {
+              "item": "circle_count-L05-035-adaptive-base",
+              "answer": "13",
+              "said": "12",
+              "correct": false
+            },
+            {
+              "item": "circle_count-L05-036-adaptive-base",
+              "answer": "13",
+              "said": "13",
+              "correct": true
+            },
+            {
+              "item": "circle_count-L05-037-adaptive-base",
+              "answer": "13",
+              "said": "13",
+              "correct": true
+            },
+            {
+              "item": "circle_count-L05-038-adaptive-base",
+              "answer": "12",
+              "said": "11",
+              "correct": false
+            },
+            {
+              "item": "circle_count-L05-039-adaptive-base",
+              "answer": "13",
+              "said": "12",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "level": 6,
+          "asked": 8,
+          "correct": 4,
+          "chance": 0.333,
+          "passed": false,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "circle_count-L06-040-adaptive-base",
+              "answer": "13",
+              "said": "13",
+              "correct": true
+            },
+            {
+              "item": "circle_count-L06-041-adaptive-base",
+              "answer": "13",
+              "said": "12",
+              "correct": false
+            },
+            {
+              "item": "circle_count-L06-042-adaptive-base",
+              "answer": "13",
+              "said": "12",
+              "correct": false
+            },
+            {
+              "item": "circle_count-L06-043-adaptive-base",
+              "answer": "14",
+              "said": "14",
+              "correct": true
+            },
+            {
+              "item": "circle_count-L06-044-adaptive-base",
+              "answer": "15",
+              "said": "13",
+              "correct": false
+            },
+            {
+              "item": "circle_count-L06-045-adaptive-base",
+              "answer": "15",
+              "said": "14",
+              "correct": false
+            },
+            {
+              "item": "circle_count-L06-046-adaptive-base",
+              "answer": "14",
+              "said": "14",
+              "correct": true
+            },
+            {
+              "item": "circle_count-L06-047-adaptive-base",
+              "answer": "14",
+              "said": "14",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "level": 7,
+          "asked": 8,
+          "correct": 1,
+          "chance": 0.333,
+          "passed": false,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "circle_count-L07-048-adaptive-base",
+              "answer": "15",
+              "said": "12",
+              "correct": false
+            },
+            {
+              "item": "circle_count-L07-049-adaptive-base",
+              "answer": "16",
+              "said": "13",
+              "correct": false
+            },
+            {
+              "item": "circle_count-L07-050-adaptive-base",
+              "answer": "17",
+              "said": "15",
+              "correct": false
+            },
+            {
+              "item": "circle_count-L07-051-adaptive-base",
+              "answer": "16",
+              "said": "13",
+              "correct": false
+            },
+            {
+              "item": "circle_count-L07-052-adaptive-base",
+              "answer": "16",
+              "said": "15",
+              "correct": false
+            },
+            {
+              "item": "circle_count-L07-053-adaptive-base",
+              "answer": "17",
+              "said": "17",
+              "correct": true
+            },
+            {
+              "item": "circle_count-L07-054-adaptive-base",
+              "answer": "15",
+              "said": "13",
+              "correct": false
+            },
+            {
+              "item": "circle_count-L07-055-adaptive-base",
+              "answer": "17",
+              "said": "16",
+              "correct": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "family": "line_intersections",
+      "breaking_point": 10,
+      "max_level": 10,
+      "reached_top": true,
+      "trace": [
+        {
+          "level": 1,
+          "asked": 8,
+          "correct": 8,
+          "chance": 0.25,
+          "passed": true,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "line_intersections-L01-000-adaptive-base",
+              "answer": "1",
+              "said": "1",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L01-001-adaptive-base",
+              "answer": "0",
+              "said": "0",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L01-002-adaptive-base",
+              "answer": "2",
+              "said": "2",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L01-003-adaptive-base",
+              "answer": "0",
+              "said": "0",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L01-004-adaptive-base",
+              "answer": "0",
+              "said": "0",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L01-005-adaptive-base",
+              "answer": "2",
+              "said": "2",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L01-006-adaptive-base",
+              "answer": "2",
+              "said": "2",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L01-007-adaptive-base",
+              "answer": "2",
+              "said": "2",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "asked": 8,
+          "correct": 8,
+          "chance": 0.167,
+          "passed": true,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "line_intersections-L02-008-adaptive-base",
+              "answer": "1",
+              "said": "1",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L02-009-adaptive-base",
+              "answer": "2",
+              "said": "2",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L02-010-adaptive-base",
+              "answer": "4",
+              "said": "4",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L02-011-adaptive-base",
+              "answer": "0",
+              "said": "0",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L02-012-adaptive-base",
+              "answer": "1",
+              "said": "1",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L02-013-adaptive-base",
+              "answer": "5",
+              "said": "5",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L02-014-adaptive-base",
+              "answer": "1",
+              "said": "1",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L02-015-adaptive-base",
+              "answer": "1",
+              "said": "1",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "asked": 8,
+          "correct": 8,
+          "chance": 0.125,
+          "passed": true,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "line_intersections-L03-016-adaptive-base",
+              "answer": "4",
+              "said": "4",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L03-017-adaptive-base",
+              "answer": "7",
+              "said": "7",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L03-018-adaptive-base",
+              "answer": "4",
+              "said": "4",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L03-019-adaptive-base",
+              "answer": "6",
+              "said": "6",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L03-020-adaptive-base",
+              "answer": "1",
+              "said": "1",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L03-021-adaptive-base",
+              "answer": "1",
+              "said": "1",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L03-022-adaptive-base",
+              "answer": "0",
+              "said": "0",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L03-023-adaptive-base",
+              "answer": "4",
+              "said": "4",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "level": 4,
+          "asked": 8,
+          "correct": 8,
+          "chance": 0.1,
+          "passed": true,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "line_intersections-L04-024-adaptive-base",
+              "answer": "6",
+              "said": "6",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L04-025-adaptive-base",
+              "answer": "0",
+              "said": "0",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L04-026-adaptive-base",
+              "answer": "1",
+              "said": "1",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L04-027-adaptive-base",
+              "answer": "8",
+              "said": "8",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L04-028-adaptive-base",
+              "answer": "7",
+              "said": "7",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L04-029-adaptive-base",
+              "answer": "9",
+              "said": "9",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L04-030-adaptive-base",
+              "answer": "5",
+              "said": "5",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L04-031-adaptive-base",
+              "answer": "8",
+              "said": "8",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "level": 5,
+          "asked": 8,
+          "correct": 8,
+          "chance": 0.083,
+          "passed": true,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "line_intersections-L05-032-adaptive-base",
+              "answer": "6",
+              "said": "6",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L05-033-adaptive-base",
+              "answer": "4",
+              "said": "4",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L05-034-adaptive-base",
+              "answer": "5",
+              "said": "5",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L05-035-adaptive-base",
+              "answer": "2",
+              "said": "2",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L05-036-adaptive-base",
+              "answer": "9",
+              "said": "9",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L05-037-adaptive-base",
+              "answer": "10",
+              "said": "10",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L05-038-adaptive-base",
+              "answer": "11",
+              "said": "11",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L05-039-adaptive-base",
+              "answer": "8",
+              "said": "8",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "level": 6,
+          "asked": 8,
+          "correct": 8,
+          "chance": 0.071,
+          "passed": true,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "line_intersections-L06-040-adaptive-base",
+              "answer": "11",
+              "said": "11",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L06-041-adaptive-base",
+              "answer": "1",
+              "said": "1",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L06-042-adaptive-base",
+              "answer": "9",
+              "said": "9",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L06-043-adaptive-base",
+              "answer": "13",
+              "said": "13",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L06-044-adaptive-base",
+              "answer": "11",
+              "said": "11",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L06-045-adaptive-base",
+              "answer": "8",
+              "said": "8",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L06-046-adaptive-base",
+              "answer": "1",
+              "said": "1",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L06-047-adaptive-base",
+              "answer": "9",
+              "said": "9",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "level": 7,
+          "asked": 8,
+          "correct": 8,
+          "chance": 0.062,
+          "passed": true,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "line_intersections-L07-048-adaptive-base",
+              "answer": "0",
+              "said": "0",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L07-049-adaptive-base",
+              "answer": "5",
+              "said": "5",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L07-050-adaptive-base",
+              "answer": "0",
+              "said": "0",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L07-051-adaptive-base",
+              "answer": "2",
+              "said": "2",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L07-052-adaptive-base",
+              "answer": "13",
+              "said": "13",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L07-053-adaptive-base",
+              "answer": "11",
+              "said": "11",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L07-054-adaptive-base",
+              "answer": "9",
+              "said": "9",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L07-055-adaptive-base",
+              "answer": "5",
+              "said": "5",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "level": 8,
+          "asked": 8,
+          "correct": 8,
+          "chance": 0.056,
+          "passed": true,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "line_intersections-L08-056-adaptive-base",
+              "answer": "0",
+              "said": "0",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L08-057-adaptive-base",
+              "answer": "15",
+              "said": "15",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L08-058-adaptive-base",
+              "answer": "13",
+              "said": "13",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L08-059-adaptive-base",
+              "answer": "7",
+              "said": "7",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L08-060-adaptive-base",
+              "answer": "3",
+              "said": "3",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L08-061-adaptive-base",
+              "answer": "14",
+              "said": "14",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L08-062-adaptive-base",
+              "answer": "14",
+              "said": "14",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L08-063-adaptive-base",
+              "answer": "5",
+              "said": "5",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "level": 9,
+          "asked": 8,
+          "correct": 8,
+          "chance": 0.05,
+          "passed": true,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "line_intersections-L09-064-adaptive-base",
+              "answer": "17",
+              "said": "17",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L09-065-adaptive-base",
+              "answer": "14",
+              "said": "14",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L09-066-adaptive-base",
+              "answer": "16",
+              "said": "16",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L09-067-adaptive-base",
+              "answer": "17",
+              "said": "17",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L09-068-adaptive-base",
+              "answer": "5",
+              "said": "5",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L09-069-adaptive-base",
+              "answer": "2",
+              "said": "2",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L09-070-adaptive-base",
+              "answer": "16",
+              "said": "16",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L09-071-adaptive-base",
+              "answer": "15",
+              "said": "15",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "level": 10,
+          "asked": 8,
+          "correct": 8,
+          "chance": 0.045,
+          "passed": true,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "line_intersections-L10-072-adaptive-base",
+              "answer": "1",
+              "said": "1",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L10-073-adaptive-base",
+              "answer": "15",
+              "said": "15",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L10-074-adaptive-base",
+              "answer": "0",
+              "said": "0",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L10-075-adaptive-base",
+              "answer": "12",
+              "said": "12",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L10-076-adaptive-base",
+              "answer": "5",
+              "said": "5",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L10-077-adaptive-base",
+              "answer": "16",
+              "said": "16",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L10-078-adaptive-base",
+              "answer": "9",
+              "said": "9",
+              "correct": true
+            },
+            {
+              "item": "line_intersections-L10-079-adaptive-base",
+              "answer": "16",
+              "said": "16",
+              "correct": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "family": "grid_dims",
+      "breaking_point": 12,
+      "max_level": 12,
+      "reached_top": true,
+      "trace": [
+        {
+          "level": 1,
+          "asked": 8,
+          "correct": 8,
+          "chance": 0.111,
+          "passed": true,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "grid_dims-L01-000-adaptive-base",
+              "answer": "5x4",
+              "said": "5x4",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L01-001-adaptive-base",
+              "answer": "4x3",
+              "said": "4x3",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L01-002-adaptive-base",
+              "answer": "4x4",
+              "said": "4x4",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L01-003-adaptive-base",
+              "answer": "4x5",
+              "said": "4x5",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L01-004-adaptive-base",
+              "answer": "5x3",
+              "said": "5x3",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L01-005-adaptive-base",
+              "answer": "4x4",
+              "said": "4x4",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L01-006-adaptive-base",
+              "answer": "5x3",
+              "said": "5x3",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L01-007-adaptive-base",
+              "answer": "3x4",
+              "said": "3x4",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "asked": 8,
+          "correct": 8,
+          "chance": 0.111,
+          "passed": true,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "grid_dims-L02-008-adaptive-base",
+              "answer": "5x6",
+              "said": "5x6",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L02-009-adaptive-base",
+              "answer": "6x6",
+              "said": "6x6",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L02-010-adaptive-base",
+              "answer": "5x7",
+              "said": "5x7",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L02-011-adaptive-base",
+              "answer": "7x7",
+              "said": "7x7",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L02-012-adaptive-base",
+              "answer": "6x5",
+              "said": "6x5",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L02-013-adaptive-base",
+              "answer": "6x6",
+              "said": "6x6",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L02-014-adaptive-base",
+              "answer": "7x6",
+              "said": "7x6",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L02-015-adaptive-base",
+              "answer": "5x5",
+              "said": "5x5",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "asked": 8,
+          "correct": 8,
+          "chance": 0.111,
+          "passed": true,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "grid_dims-L03-016-adaptive-base",
+              "answer": "7x7",
+              "said": "7x7",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L03-017-adaptive-base",
+              "answer": "7x9",
+              "said": "7x9",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L03-018-adaptive-base",
+              "answer": "9x9",
+              "said": "9x9",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L03-019-adaptive-base",
+              "answer": "7x8",
+              "said": "7x8",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L03-020-adaptive-base",
+              "answer": "7x7",
+              "said": "7x7",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L03-021-adaptive-base",
+              "answer": "8x9",
+              "said": "8x9",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L03-022-adaptive-base",
+              "answer": "9x8",
+              "said": "9x8",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L03-023-adaptive-base",
+              "answer": "9x9",
+              "said": "9x9",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "level": 4,
+          "asked": 8,
+          "correct": 8,
+          "chance": 0.111,
+          "passed": true,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "grid_dims-L04-024-adaptive-base",
+              "answer": "9x9",
+              "said": "9x9",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L04-025-adaptive-base",
+              "answer": "9x11",
+              "said": "9x11",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L04-026-adaptive-base",
+              "answer": "11x9",
+              "said": "11x9",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L04-027-adaptive-base",
+              "answer": "10x9",
+              "said": "10x9",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L04-028-adaptive-base",
+              "answer": "10x9",
+              "said": "10x9",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L04-029-adaptive-base",
+              "answer": "11x10",
+              "said": "11x10",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L04-030-adaptive-base",
+              "answer": "9x11",
+              "said": "9x11",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L04-031-adaptive-base",
+              "answer": "9x11",
+              "said": "9x11",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "level": 5,
+          "asked": 8,
+          "correct": 8,
+          "chance": 0.111,
+          "passed": true,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "grid_dims-L05-032-adaptive-base",
+              "answer": "12x12",
+              "said": "12x12",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L05-033-adaptive-base",
+              "answer": "11x12",
+              "said": "11x12",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L05-034-adaptive-base",
+              "answer": "11x13",
+              "said": "11x13",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L05-035-adaptive-base",
+              "answer": "13x11",
+              "said": "13x11",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L05-036-adaptive-base",
+              "answer": "12x12",
+              "said": "12x12",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L05-037-adaptive-base",
+              "answer": "11x12",
+              "said": "11x12",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L05-038-adaptive-base",
+              "answer": "12x13",
+              "said": "12x13",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L05-039-adaptive-base",
+              "answer": "11x11",
+              "said": "11x11",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "level": 6,
+          "asked": 8,
+          "correct": 8,
+          "chance": 0.111,
+          "passed": true,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "grid_dims-L06-040-adaptive-base",
+              "answer": "14x15",
+              "said": "14x15",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L06-041-adaptive-base",
+              "answer": "13x14",
+              "said": "13x14",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L06-042-adaptive-base",
+              "answer": "14x15",
+              "said": "14x15",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L06-043-adaptive-base",
+              "answer": "15x14",
+              "said": "15x14",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L06-044-adaptive-base",
+              "answer": "13x14",
+              "said": "13x14",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L06-045-adaptive-base",
+              "answer": "15x13",
+              "said": "15x13",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L06-046-adaptive-base",
+              "answer": "13x13",
+              "said": "13x13",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L06-047-adaptive-base",
+              "answer": "15x14",
+              "said": "15x14",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "level": 7,
+          "asked": 8,
+          "correct": 8,
+          "chance": 0.111,
+          "passed": true,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "grid_dims-L07-048-adaptive-base",
+              "answer": "15x17",
+              "said": "15x17",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L07-049-adaptive-base",
+              "answer": "17x16",
+              "said": "17x16",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L07-050-adaptive-base",
+              "answer": "16x16",
+              "said": "16x16",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L07-051-adaptive-base",
+              "answer": "16x17",
+              "said": "16x17",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L07-052-adaptive-base",
+              "answer": "16x17",
+              "said": "16x17",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L07-053-adaptive-base",
+              "answer": "15x16",
+              "said": "15x16",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L07-054-adaptive-base",
+              "answer": "15x16",
+              "said": "15x16",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L07-055-adaptive-base",
+              "answer": "16x17",
+              "said": "16x17",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "level": 8,
+          "asked": 8,
+          "correct": 8,
+          "chance": 0.111,
+          "passed": true,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "grid_dims-L08-056-adaptive-base",
+              "answer": "19x18",
+              "said": "19x18",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L08-057-adaptive-base",
+              "answer": "18x18",
+              "said": "18x18",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L08-058-adaptive-base",
+              "answer": "19x18",
+              "said": "19x18",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L08-059-adaptive-base",
+              "answer": "19x19",
+              "said": "19x19",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L08-060-adaptive-base",
+              "answer": "17x18",
+              "said": "17x18",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L08-061-adaptive-base",
+              "answer": "17x18",
+              "said": "17x18",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L08-062-adaptive-base",
+              "answer": "19x19",
+              "said": "19x19",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L08-063-adaptive-base",
+              "answer": "19x18",
+              "said": "19x18",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "level": 9,
+          "asked": 8,
+          "correct": 8,
+          "chance": 0.111,
+          "passed": true,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "grid_dims-L09-064-adaptive-base",
+              "answer": "20x21",
+              "said": "20x21",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L09-065-adaptive-base",
+              "answer": "21x21",
+              "said": "21x21",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L09-066-adaptive-base",
+              "answer": "21x21",
+              "said": "21x21",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L09-067-adaptive-base",
+              "answer": "19x19",
+              "said": "19x19",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L09-068-adaptive-base",
+              "answer": "19x20",
+              "said": "19x20",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L09-069-adaptive-base",
+              "answer": "20x20",
+              "said": "20x20",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L09-070-adaptive-base",
+              "answer": "19x19",
+              "said": "19x19",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L09-071-adaptive-base",
+              "answer": "20x21",
+              "said": "20x21",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "level": 10,
+          "asked": 8,
+          "correct": 8,
+          "chance": 0.111,
+          "passed": true,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "grid_dims-L10-072-adaptive-base",
+              "answer": "23x21",
+              "said": "23x21",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L10-073-adaptive-base",
+              "answer": "22x21",
+              "said": "22x21",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L10-074-adaptive-base",
+              "answer": "22x23",
+              "said": "22x23",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L10-075-adaptive-base",
+              "answer": "23x23",
+              "said": "23x23",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L10-076-adaptive-base",
+              "answer": "22x22",
+              "said": "22x22",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L10-077-adaptive-base",
+              "answer": "21x22",
+              "said": "21x22",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L10-078-adaptive-base",
+              "answer": "22x23",
+              "said": "22x23",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L10-079-adaptive-base",
+              "answer": "23x23",
+              "said": "23x23",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "level": 11,
+          "asked": 8,
+          "correct": 8,
+          "chance": 0.111,
+          "passed": true,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "grid_dims-L11-080-adaptive-base",
+              "answer": "23x24",
+              "said": "23x24",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L11-081-adaptive-base",
+              "answer": "25x25",
+              "said": "25x25",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L11-082-adaptive-base",
+              "answer": "24x25",
+              "said": "24x25",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L11-083-adaptive-base",
+              "answer": "24x25",
+              "said": "24x25",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L11-084-adaptive-base",
+              "answer": "23x23",
+              "said": "23x23",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L11-085-adaptive-base",
+              "answer": "24x24",
+              "said": "24x24",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L11-086-adaptive-base",
+              "answer": "23x23",
+              "said": "23x23",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L11-087-adaptive-base",
+              "answer": "25x25",
+              "said": "25x25",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "level": 12,
+          "asked": 8,
+          "correct": 8,
+          "chance": 0.111,
+          "passed": true,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "grid_dims-L12-088-adaptive-base",
+              "answer": "27x25",
+              "said": "27x25",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L12-089-adaptive-base",
+              "answer": "26x25",
+              "said": "26x25",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L12-090-adaptive-base",
+              "answer": "26x26",
+              "said": "26x26",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L12-091-adaptive-base",
+              "answer": "26x26",
+              "said": "26x26",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L12-092-adaptive-base",
+              "answer": "27x27",
+              "said": "27x27",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L12-093-adaptive-base",
+              "answer": "27x27",
+              "said": "27x27",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L12-094-adaptive-base",
+              "answer": "26x27",
+              "said": "26x27",
+              "correct": true
+            },
+            {
+              "item": "grid_dims-L12-095-adaptive-base",
+              "answer": "25x25",
+              "said": "25x25",
+              "correct": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "family": "bar_chart",
+      "breaking_point": 12,
+      "max_level": 12,
+      "reached_top": true,
+      "trace": [
+        {
+          "level": 1,
+          "asked": 8,
+          "correct": 8,
+          "chance": 0.25,
+          "passed": true,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "bar_chart-L01-000-adaptive-base",
+              "answer": "L",
+              "said": "L",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L01-001-adaptive-base",
+              "answer": "M",
+              "said": "M",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L01-002-adaptive-base",
+              "answer": "J",
+              "said": "J",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L01-003-adaptive-base",
+              "answer": "X",
+              "said": "X",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L01-004-adaptive-base",
+              "answer": "F",
+              "said": "F",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L01-005-adaptive-base",
+              "answer": "A",
+              "said": "A",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L01-006-adaptive-base",
+              "answer": "X",
+              "said": "X",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L01-007-adaptive-base",
+              "answer": "U",
+              "said": "U",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "asked": 8,
+          "correct": 8,
+          "chance": 0.167,
+          "passed": true,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "bar_chart-L02-008-adaptive-base",
+              "answer": "W",
+              "said": "W",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L02-009-adaptive-base",
+              "answer": "L",
+              "said": "L",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L02-010-adaptive-base",
+              "answer": "I",
+              "said": "I",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L02-011-adaptive-base",
+              "answer": "J",
+              "said": "J",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L02-012-adaptive-base",
+              "answer": "J",
+              "said": "J",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L02-013-adaptive-base",
+              "answer": "Z",
+              "said": "Z",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L02-014-adaptive-base",
+              "answer": "U",
+              "said": "U",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L02-015-adaptive-base",
+              "answer": "S",
+              "said": "S",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "asked": 8,
+          "correct": 8,
+          "chance": 0.125,
+          "passed": true,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "bar_chart-L03-016-adaptive-base",
+              "answer": "K",
+              "said": "K",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L03-017-adaptive-base",
+              "answer": "D",
+              "said": "D",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L03-018-adaptive-base",
+              "answer": "R",
+              "said": "R",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L03-019-adaptive-base",
+              "answer": "I",
+              "said": "I",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L03-020-adaptive-base",
+              "answer": "R",
+              "said": "R",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L03-021-adaptive-base",
+              "answer": "T",
+              "said": "T",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L03-022-adaptive-base",
+              "answer": "T",
+              "said": "T",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L03-023-adaptive-base",
+              "answer": "N",
+              "said": "N",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "level": 4,
+          "asked": 8,
+          "correct": 8,
+          "chance": 0.1,
+          "passed": true,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "bar_chart-L04-024-adaptive-base",
+              "answer": "F",
+              "said": "F",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L04-025-adaptive-base",
+              "answer": "M",
+              "said": "M",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L04-026-adaptive-base",
+              "answer": "I",
+              "said": "I",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L04-027-adaptive-base",
+              "answer": "I",
+              "said": "I",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L04-028-adaptive-base",
+              "answer": "C",
+              "said": "C",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L04-029-adaptive-base",
+              "answer": "U",
+              "said": "U",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L04-030-adaptive-base",
+              "answer": "B",
+              "said": "B",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L04-031-adaptive-base",
+              "answer": "M",
+              "said": "M",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "level": 5,
+          "asked": 8,
+          "correct": 8,
+          "chance": 0.083,
+          "passed": true,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "bar_chart-L05-032-adaptive-base",
+              "answer": "I",
+              "said": "I",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L05-033-adaptive-base",
+              "answer": "A",
+              "said": "A",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L05-034-adaptive-base",
+              "answer": "O",
+              "said": "O",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L05-035-adaptive-base",
+              "answer": "Q",
+              "said": "Q",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L05-036-adaptive-base",
+              "answer": "X",
+              "said": "X",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L05-037-adaptive-base",
+              "answer": "K",
+              "said": "K",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L05-038-adaptive-base",
+              "answer": "R",
+              "said": "R",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L05-039-adaptive-base",
+              "answer": "S",
+              "said": "S",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "level": 6,
+          "asked": 8,
+          "correct": 8,
+          "chance": 0.071,
+          "passed": true,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "bar_chart-L06-040-adaptive-base",
+              "answer": "U",
+              "said": "U",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L06-041-adaptive-base",
+              "answer": "J",
+              "said": "J",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L06-042-adaptive-base",
+              "answer": "E",
+              "said": "E",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L06-043-adaptive-base",
+              "answer": "Z",
+              "said": "Z",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L06-044-adaptive-base",
+              "answer": "N",
+              "said": "N",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L06-045-adaptive-base",
+              "answer": "U",
+              "said": "U",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L06-046-adaptive-base",
+              "answer": "G",
+              "said": "G",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L06-047-adaptive-base",
+              "answer": "F",
+              "said": "F",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "level": 7,
+          "asked": 8,
+          "correct": 8,
+          "chance": 0.062,
+          "passed": true,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "bar_chart-L07-048-adaptive-base",
+              "answer": "J",
+              "said": "J",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L07-049-adaptive-base",
+              "answer": "Q",
+              "said": "Q",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L07-050-adaptive-base",
+              "answer": "C",
+              "said": "C",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L07-051-adaptive-base",
+              "answer": "I",
+              "said": "I",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L07-052-adaptive-base",
+              "answer": "G",
+              "said": "G",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L07-053-adaptive-base",
+              "answer": "R",
+              "said": "R",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L07-054-adaptive-base",
+              "answer": "G",
+              "said": "G",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L07-055-adaptive-base",
+              "answer": "I",
+              "said": "I",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "level": 8,
+          "asked": 8,
+          "correct": 8,
+          "chance": 0.056,
+          "passed": true,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "bar_chart-L08-056-adaptive-base",
+              "answer": "Q",
+              "said": "Q",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L08-057-adaptive-base",
+              "answer": "Q",
+              "said": "Q",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L08-058-adaptive-base",
+              "answer": "Y",
+              "said": "Y",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L08-059-adaptive-base",
+              "answer": "U",
+              "said": "U",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L08-060-adaptive-base",
+              "answer": "S",
+              "said": "S",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L08-061-adaptive-base",
+              "answer": "U",
+              "said": "U",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L08-062-adaptive-base",
+              "answer": "V",
+              "said": "V",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L08-063-adaptive-base",
+              "answer": "Z",
+              "said": "Z",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "level": 9,
+          "asked": 8,
+          "correct": 8,
+          "chance": 0.05,
+          "passed": true,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "bar_chart-L09-064-adaptive-base",
+              "answer": "Z",
+              "said": "Z",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L09-065-adaptive-base",
+              "answer": "Q",
+              "said": "Q",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L09-066-adaptive-base",
+              "answer": "D",
+              "said": "D",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L09-067-adaptive-base",
+              "answer": "Z",
+              "said": "Z",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L09-068-adaptive-base",
+              "answer": "E",
+              "said": "E",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L09-069-adaptive-base",
+              "answer": "Z",
+              "said": "Z",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L09-070-adaptive-base",
+              "answer": "M",
+              "said": "M",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L09-071-adaptive-base",
+              "answer": "I",
+              "said": "I",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "level": 10,
+          "asked": 8,
+          "correct": 8,
+          "chance": 0.045,
+          "passed": true,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "bar_chart-L10-072-adaptive-base",
+              "answer": "A",
+              "said": "A",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L10-073-adaptive-base",
+              "answer": "D",
+              "said": "D",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L10-074-adaptive-base",
+              "answer": "R",
+              "said": "R",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L10-075-adaptive-base",
+              "answer": "V",
+              "said": "V",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L10-076-adaptive-base",
+              "answer": "A",
+              "said": "A",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L10-077-adaptive-base",
+              "answer": "F",
+              "said": "F",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L10-078-adaptive-base",
+              "answer": "C",
+              "said": "C",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L10-079-adaptive-base",
+              "answer": "R",
+              "said": "R",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "level": 11,
+          "asked": 8,
+          "correct": 8,
+          "chance": 0.042,
+          "passed": true,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "bar_chart-L11-080-adaptive-base",
+              "answer": "X",
+              "said": "X",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L11-081-adaptive-base",
+              "answer": "G",
+              "said": "G",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L11-082-adaptive-base",
+              "answer": "L",
+              "said": "L",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L11-083-adaptive-base",
+              "answer": "V",
+              "said": "V",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L11-084-adaptive-base",
+              "answer": "I",
+              "said": "I",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L11-085-adaptive-base",
+              "answer": "U",
+              "said": "U",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L11-086-adaptive-base",
+              "answer": "F",
+              "said": "F",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L11-087-adaptive-base",
+              "answer": "E",
+              "said": "E",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "level": 12,
+          "asked": 8,
+          "correct": 8,
+          "chance": 0.038,
+          "passed": true,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "bar_chart-L12-088-adaptive-base",
+              "answer": "K",
+              "said": "K",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L12-089-adaptive-base",
+              "answer": "W",
+              "said": "W",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L12-090-adaptive-base",
+              "answer": "R",
+              "said": "R",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L12-091-adaptive-base",
+              "answer": "U",
+              "said": "U",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L12-092-adaptive-base",
+              "answer": "I",
+              "said": "I",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L12-093-adaptive-base",
+              "answer": "K",
+              "said": "K",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L12-094-adaptive-base",
+              "answer": "F",
+              "said": "F",
+              "correct": true
+            },
+            {
+              "item": "bar_chart-L12-095-adaptive-base",
+              "answer": "T",
+              "said": "T",
+              "correct": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "family": "gauge_read",
+      "breaking_point": 6,
+      "max_level": 6,
+      "reached_top": true,
+      "trace": [
+        {
+          "level": 1,
+          "asked": 8,
+          "correct": 5,
+          "chance": 0.091,
+          "passed": true,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "gauge_read-L01-000-adaptive-base",
+              "answer": "0",
+              "said": "0.0",
+              "correct": true
+            },
+            {
+              "item": "gauge_read-L01-001-adaptive-base",
+              "answer": "20",
+              "said": "18.0",
+              "correct": false
+            },
+            {
+              "item": "gauge_read-L01-002-adaptive-base",
+              "answer": "100",
+              "said": "100.0",
+              "correct": true
+            },
+            {
+              "item": "gauge_read-L01-003-adaptive-base",
+              "answer": "90",
+              "said": "92.0",
+              "correct": false
+            },
+            {
+              "item": "gauge_read-L01-004-adaptive-base",
+              "answer": "10",
+              "said": "10.0",
+              "correct": true
+            },
+            {
+              "item": "gauge_read-L01-005-adaptive-base",
+              "answer": "0",
+              "said": "0.0",
+              "correct": true
+            },
+            {
+              "item": "gauge_read-L01-006-adaptive-base",
+              "answer": "70",
+              "said": "68.0",
+              "correct": false
+            },
+            {
+              "item": "gauge_read-L01-007-adaptive-base",
+              "answer": "50",
+              "said": "50.0",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "asked": 8,
+          "correct": 8,
+          "chance": 0.1,
+          "passed": true,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "gauge_read-L02-008-adaptive-base",
+              "answer": "25",
+              "said": "25.0",
+              "correct": true
+            },
+            {
+              "item": "gauge_read-L02-009-adaptive-base",
+              "answer": "15",
+              "said": "15.0",
+              "correct": true
+            },
+            {
+              "item": "gauge_read-L02-010-adaptive-base",
+              "answer": "75",
+              "said": "75.0",
+              "correct": true
+            },
+            {
+              "item": "gauge_read-L02-011-adaptive-base",
+              "answer": "5",
+              "said": "5.0",
+              "correct": true
+            },
+            {
+              "item": "gauge_read-L02-012-adaptive-base",
+              "answer": "75",
+              "said": "75.0",
+              "correct": true
+            },
+            {
+              "item": "gauge_read-L02-013-adaptive-base",
+              "answer": "45",
+              "said": "46.0",
+              "correct": true
+            },
+            {
+              "item": "gauge_read-L02-014-adaptive-base",
+              "answer": "35",
+              "said": "35.0",
+              "correct": true
+            },
+            {
+              "item": "gauge_read-L02-015-adaptive-base",
+              "answer": "35",
+              "said": "35.0",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "asked": 8,
+          "correct": 7,
+          "chance": 0.04,
+          "passed": true,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "gauge_read-L03-016-adaptive-base",
+              "answer": "19",
+              "said": "19.0",
+              "correct": true
+            },
+            {
+              "item": "gauge_read-L03-017-adaptive-base",
+              "answer": "87",
+              "said": "87.0",
+              "correct": true
+            },
+            {
+              "item": "gauge_read-L03-018-adaptive-base",
+              "answer": "7",
+              "said": "7.0",
+              "correct": true
+            },
+            {
+              "item": "gauge_read-L03-019-adaptive-base",
+              "answer": "57",
+              "said": "56.0",
+              "correct": true
+            },
+            {
+              "item": "gauge_read-L03-020-adaptive-base",
+              "answer": "97",
+              "said": "97.0",
+              "correct": true
+            },
+            {
+              "item": "gauge_read-L03-021-adaptive-base",
+              "answer": "59",
+              "said": "57.0",
+              "correct": false
+            },
+            {
+              "item": "gauge_read-L03-022-adaptive-base",
+              "answer": "66",
+              "said": "65.0",
+              "correct": true
+            },
+            {
+              "item": "gauge_read-L03-023-adaptive-base",
+              "answer": "4",
+              "said": "4.0",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "level": 4,
+          "asked": 8,
+          "correct": 8,
+          "chance": 0.041,
+          "passed": true,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "gauge_read-L04-024-adaptive-base",
+              "answer": "12",
+              "said": "12.0",
+              "correct": true
+            },
+            {
+              "item": "gauge_read-L04-025-adaptive-base",
+              "answer": "57",
+              "said": "57.0",
+              "correct": true
+            },
+            {
+              "item": "gauge_read-L04-026-adaptive-base",
+              "answer": "75",
+              "said": "75.0",
+              "correct": true
+            },
+            {
+              "item": "gauge_read-L04-027-adaptive-base",
+              "answer": "31",
+              "said": "31.0",
+              "correct": true
+            },
+            {
+              "item": "gauge_read-L04-028-adaptive-base",
+              "answer": "15",
+              "said": "15.0",
+              "correct": true
+            },
+            {
+              "item": "gauge_read-L04-029-adaptive-base",
+              "answer": "223",
+              "said": "223.0",
+              "correct": true
+            },
+            {
+              "item": "gauge_read-L04-030-adaptive-base",
+              "answer": "104",
+              "said": "104.0",
+              "correct": true
+            },
+            {
+              "item": "gauge_read-L04-031-adaptive-base",
+              "answer": "125",
+              "said": "125.0",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "level": 5,
+          "asked": 8,
+          "correct": 8,
+          "chance": 0.041,
+          "passed": true,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "gauge_read-L05-032-adaptive-base",
+              "answer": "30",
+              "said": "30.0",
+              "correct": true
+            },
+            {
+              "item": "gauge_read-L05-033-adaptive-base",
+              "answer": "53",
+              "said": "53.0",
+              "correct": true
+            },
+            {
+              "item": "gauge_read-L05-034-adaptive-base",
+              "answer": "39",
+              "said": "39.0",
+              "correct": true
+            },
+            {
+              "item": "gauge_read-L05-035-adaptive-base",
+              "answer": "137",
+              "said": "138.0",
+              "correct": true
+            },
+            {
+              "item": "gauge_read-L05-036-adaptive-base",
+              "answer": "98",
+              "said": "97.0",
+              "correct": true
+            },
+            {
+              "item": "gauge_read-L05-037-adaptive-base",
+              "answer": "187",
+              "said": "186.0",
+              "correct": true
+            },
+            {
+              "item": "gauge_read-L05-038-adaptive-base",
+              "answer": "19",
+              "said": "20.0",
+              "correct": true
+            },
+            {
+              "item": "gauge_read-L05-039-adaptive-base",
+              "answer": "84",
+              "said": "84.0",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "level": 6,
+          "asked": 8,
+          "correct": 8,
+          "chance": 0.039,
+          "passed": true,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "gauge_read-L06-040-adaptive-base",
+              "answer": "38",
+              "said": "38.0",
+              "correct": true
+            },
+            {
+              "item": "gauge_read-L06-041-adaptive-base",
+              "answer": "85",
+              "said": "85.0",
+              "correct": true
+            },
+            {
+              "item": "gauge_read-L06-042-adaptive-base",
+              "answer": "17",
+              "said": "17.0",
+              "correct": true
+            },
+            {
+              "item": "gauge_read-L06-043-adaptive-base",
+              "answer": "61",
+              "said": "61.0",
+              "correct": true
+            },
+            {
+              "item": "gauge_read-L06-044-adaptive-base",
+              "answer": "71",
+              "said": "71.0",
+              "correct": true
+            },
+            {
+              "item": "gauge_read-L06-045-adaptive-base",
+              "answer": "47",
+              "said": "46.0",
+              "correct": true
+            },
+            {
+              "item": "gauge_read-L06-046-adaptive-base",
+              "answer": "44",
+              "said": "44.0",
+              "correct": true
+            },
+            {
+              "item": "gauge_read-L06-047-adaptive-base",
+              "answer": "47",
+              "said": "47.0",
+              "correct": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "family": "path_trace",
+      "breaking_point": 8,
+      "max_level": 8,
+      "reached_top": true,
+      "trace": [
+        {
+          "level": 1,
+          "asked": 8,
+          "correct": 8,
+          "chance": 0.5,
+          "passed": true,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "path_trace-L01-000-adaptive-base",
+              "answer": "B",
+              "said": "B",
+              "correct": true
+            },
+            {
+              "item": "path_trace-L01-001-adaptive-base",
+              "answer": "A",
+              "said": "A",
+              "correct": true
+            },
+            {
+              "item": "path_trace-L01-002-adaptive-base",
+              "answer": "A",
+              "said": "A",
+              "correct": true
+            },
+            {
+              "item": "path_trace-L01-003-adaptive-base",
+              "answer": "B",
+              "said": "B",
+              "correct": true
+            },
+            {
+              "item": "path_trace-L01-004-adaptive-base",
+              "answer": "A",
+              "said": "A",
+              "correct": true
+            },
+            {
+              "item": "path_trace-L01-005-adaptive-base",
+              "answer": "A",
+              "said": "A",
+              "correct": true
+            },
+            {
+              "item": "path_trace-L01-006-adaptive-base",
+              "answer": "B",
+              "said": "B",
+              "correct": true
+            },
+            {
+              "item": "path_trace-L01-007-adaptive-base",
+              "answer": "B",
+              "said": "B",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "asked": 8,
+          "correct": 8,
+          "chance": 0.333,
+          "passed": true,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "path_trace-L02-008-adaptive-base",
+              "answer": "C",
+              "said": "C",
+              "correct": true
+            },
+            {
+              "item": "path_trace-L02-009-adaptive-base",
+              "answer": "C",
+              "said": "C",
+              "correct": true
+            },
+            {
+              "item": "path_trace-L02-010-adaptive-base",
+              "answer": "C",
+              "said": "C",
+              "correct": true
+            },
+            {
+              "item": "path_trace-L02-011-adaptive-base",
+              "answer": "B",
+              "said": "B",
+              "correct": true
+            },
+            {
+              "item": "path_trace-L02-012-adaptive-base",
+              "answer": "B",
+              "said": "B",
+              "correct": true
+            },
+            {
+              "item": "path_trace-L02-013-adaptive-base",
+              "answer": "A",
+              "said": "A",
+              "correct": true
+            },
+            {
+              "item": "path_trace-L02-014-adaptive-base",
+              "answer": "C",
+              "said": "C",
+              "correct": true
+            },
+            {
+              "item": "path_trace-L02-015-adaptive-base",
+              "answer": "A",
+              "said": "A",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "asked": 8,
+          "correct": 8,
+          "chance": 0.25,
+          "passed": true,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "path_trace-L03-016-adaptive-base",
+              "answer": "B",
+              "said": "B",
+              "correct": true
+            },
+            {
+              "item": "path_trace-L03-017-adaptive-base",
+              "answer": "C",
+              "said": "C",
+              "correct": true
+            },
+            {
+              "item": "path_trace-L03-018-adaptive-base",
+              "answer": "A",
+              "said": "A",
+              "correct": true
+            },
+            {
+              "item": "path_trace-L03-019-adaptive-base",
+              "answer": "B",
+              "said": "B",
+              "correct": true
+            },
+            {
+              "item": "path_trace-L03-020-adaptive-base",
+              "answer": "B",
+              "said": "B",
+              "correct": true
+            },
+            {
+              "item": "path_trace-L03-021-adaptive-base",
+              "answer": "A",
+              "said": "A",
+              "correct": true
+            },
+            {
+              "item": "path_trace-L03-022-adaptive-base",
+              "answer": "A",
+              "said": "A",
+              "correct": true
+            },
+            {
+              "item": "path_trace-L03-023-adaptive-base",
+              "answer": "B",
+              "said": "B",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "level": 4,
+          "asked": 8,
+          "correct": 8,
+          "chance": 0.2,
+          "passed": true,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "path_trace-L04-024-adaptive-base",
+              "answer": "D",
+              "said": "D",
+              "correct": true
+            },
+            {
+              "item": "path_trace-L04-025-adaptive-base",
+              "answer": "D",
+              "said": "D",
+              "correct": true
+            },
+            {
+              "item": "path_trace-L04-026-adaptive-base",
+              "answer": "D",
+              "said": "D",
+              "correct": true
+            },
+            {
+              "item": "path_trace-L04-027-adaptive-base",
+              "answer": "E",
+              "said": "E",
+              "correct": true
+            },
+            {
+              "item": "path_trace-L04-028-adaptive-base",
+              "answer": "C",
+              "said": "C",
+              "correct": true
+            },
+            {
+              "item": "path_trace-L04-029-adaptive-base",
+              "answer": "C",
+              "said": "C",
+              "correct": true
+            },
+            {
+              "item": "path_trace-L04-030-adaptive-base",
+              "answer": "E",
+              "said": "E",
+              "correct": true
+            },
+            {
+              "item": "path_trace-L04-031-adaptive-base",
+              "answer": "A",
+              "said": "A",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "level": 5,
+          "asked": 8,
+          "correct": 8,
+          "chance": 0.167,
+          "passed": true,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "path_trace-L05-032-adaptive-base",
+              "answer": "E",
+              "said": "E",
+              "correct": true
+            },
+            {
+              "item": "path_trace-L05-033-adaptive-base",
+              "answer": "B",
+              "said": "B",
+              "correct": true
+            },
+            {
+              "item": "path_trace-L05-034-adaptive-base",
+              "answer": "E",
+              "said": "E",
+              "correct": true
+            },
+            {
+              "item": "path_trace-L05-035-adaptive-base",
+              "answer": "B",
+              "said": "B",
+              "correct": true
+            },
+            {
+              "item": "path_trace-L05-036-adaptive-base",
+              "answer": "A",
+              "said": "A",
+              "correct": true
+            },
+            {
+              "item": "path_trace-L05-037-adaptive-base",
+              "answer": "A",
+              "said": "A",
+              "correct": true
+            },
+            {
+              "item": "path_trace-L05-038-adaptive-base",
+              "answer": "F",
+              "said": "F",
+              "correct": true
+            },
+            {
+              "item": "path_trace-L05-039-adaptive-base",
+              "answer": "F",
+              "said": "F",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "level": 6,
+          "asked": 8,
+          "correct": 7,
+          "chance": 0.143,
+          "passed": true,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "path_trace-L06-040-adaptive-base",
+              "answer": "E",
+              "said": "E",
+              "correct": true
+            },
+            {
+              "item": "path_trace-L06-041-adaptive-base",
+              "answer": "F",
+              "said": "F",
+              "correct": true
+            },
+            {
+              "item": "path_trace-L06-042-adaptive-base",
+              "answer": "D",
+              "said": "D",
+              "correct": true
+            },
+            {
+              "item": "path_trace-L06-043-adaptive-base",
+              "answer": "G",
+              "said": "G",
+              "correct": true
+            },
+            {
+              "item": "path_trace-L06-044-adaptive-base",
+              "answer": "A",
+              "said": "A",
+              "correct": true
+            },
+            {
+              "item": "path_trace-L06-045-adaptive-base",
+              "answer": "C",
+              "said": "C",
+              "correct": true
+            },
+            {
+              "item": "path_trace-L06-046-adaptive-base",
+              "answer": "A",
+              "said": "A",
+              "correct": true
+            },
+            {
+              "item": "path_trace-L06-047-adaptive-base",
+              "answer": "C",
+              "said": "A",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "level": 7,
+          "asked": 8,
+          "correct": 7,
+          "chance": 0.125,
+          "passed": true,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "path_trace-L07-048-adaptive-base",
+              "answer": "C",
+              "said": "C",
+              "correct": true
+            },
+            {
+              "item": "path_trace-L07-049-adaptive-base",
+              "answer": "A",
+              "said": "A",
+              "correct": true
+            },
+            {
+              "item": "path_trace-L07-050-adaptive-base",
+              "answer": "A",
+              "said": "A",
+              "correct": true
+            },
+            {
+              "item": "path_trace-L07-051-adaptive-base",
+              "answer": "C",
+              "said": "C",
+              "correct": true
+            },
+            {
+              "item": "path_trace-L07-052-adaptive-base",
+              "answer": "D",
+              "said": "D",
+              "correct": true
+            },
+            {
+              "item": "path_trace-L07-053-adaptive-base",
+              "answer": "H",
+              "said": "H",
+              "correct": true
+            },
+            {
+              "item": "path_trace-L07-054-adaptive-base",
+              "answer": "D",
+              "said": "D",
+              "correct": true
+            },
+            {
+              "item": "path_trace-L07-055-adaptive-base",
+              "answer": "A",
+              "said": "B",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "level": 8,
+          "asked": 8,
+          "correct": 6,
+          "chance": 0.111,
+          "passed": true,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "path_trace-L08-056-adaptive-base",
+              "answer": "A",
+              "said": "A",
+              "correct": true
+            },
+            {
+              "item": "path_trace-L08-057-adaptive-base",
+              "answer": "B",
+              "said": "B",
+              "correct": true
+            },
+            {
+              "item": "path_trace-L08-058-adaptive-base",
+              "answer": "H",
+              "said": "H",
+              "correct": true
+            },
+            {
+              "item": "path_trace-L08-059-adaptive-base",
+              "answer": "A",
+              "said": "A",
+              "correct": true
+            },
+            {
+              "item": "path_trace-L08-060-adaptive-base",
+              "answer": "A",
+              "said": "B",
+              "correct": false
+            },
+            {
+              "item": "path_trace-L08-061-adaptive-base",
+              "answer": "G",
+              "said": "G",
+              "correct": true
+            },
+            {
+              "item": "path_trace-L08-062-adaptive-base",
+              "answer": "F",
+              "said": "G",
+              "correct": false
+            },
+            {
+              "item": "path_trace-L08-063-adaptive-base",
+              "answer": "H",
+              "said": "H",
+              "correct": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "family": "prior_conflict",
+      "breaking_point": 3,
+      "max_level": 3,
+      "reached_top": true,
+      "trace": [
+        {
+          "level": 1,
+          "asked": 8,
+          "correct": 8,
+          "chance": 0.204,
+          "passed": true,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "prior_conflict-L01-000-adaptive-base",
+              "answer": "8",
+              "said": "8",
+              "correct": true
+            },
+            {
+              "item": "prior_conflict-L01-001-adaptive-base",
+              "answer": "3",
+              "said": "3",
+              "correct": true
+            },
+            {
+              "item": "prior_conflict-L01-002-adaptive-base",
+              "answer": "8",
+              "said": "8",
+              "correct": true
+            },
+            {
+              "item": "prior_conflict-L01-003-adaptive-base",
+              "answer": "6",
+              "said": "6",
+              "correct": true
+            },
+            {
+              "item": "prior_conflict-L01-004-adaptive-base",
+              "answer": "5",
+              "said": "5",
+              "correct": true
+            },
+            {
+              "item": "prior_conflict-L01-005-adaptive-base",
+              "answer": "4",
+              "said": "4",
+              "correct": true
+            },
+            {
+              "item": "prior_conflict-L01-006-adaptive-base",
+              "answer": "3",
+              "said": "3",
+              "correct": true
+            },
+            {
+              "item": "prior_conflict-L01-007-adaptive-base",
+              "answer": "5",
+              "said": "5",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "asked": 8,
+          "correct": 8,
+          "chance": 0.192,
+          "passed": true,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "prior_conflict-L02-008-adaptive-base",
+              "answer": "9",
+              "said": "9",
+              "correct": true
+            },
+            {
+              "item": "prior_conflict-L02-009-adaptive-base",
+              "answer": "13",
+              "said": "13",
+              "correct": true
+            },
+            {
+              "item": "prior_conflict-L02-010-adaptive-base",
+              "answer": "7",
+              "said": "7",
+              "correct": true
+            },
+            {
+              "item": "prior_conflict-L02-011-adaptive-base",
+              "answer": "7",
+              "said": "7",
+              "correct": true
+            },
+            {
+              "item": "prior_conflict-L02-012-adaptive-base",
+              "answer": "6",
+              "said": "6",
+              "correct": true
+            },
+            {
+              "item": "prior_conflict-L02-013-adaptive-base",
+              "answer": "7",
+              "said": "7",
+              "correct": true
+            },
+            {
+              "item": "prior_conflict-L02-014-adaptive-base",
+              "answer": "11",
+              "said": "11",
+              "correct": true
+            },
+            {
+              "item": "prior_conflict-L02-015-adaptive-base",
+              "answer": "7",
+              "said": "7",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "asked": 8,
+          "correct": 8,
+          "chance": 0.198,
+          "passed": true,
+          "failed_calls": 0,
+          "replies": [
+            {
+              "item": "prior_conflict-L03-016-adaptive-base",
+              "answer": "9",
+              "said": "9",
+              "correct": true
+            },
+            {
+              "item": "prior_conflict-L03-017-adaptive-base",
+              "answer": "10",
+              "said": "10",
+              "correct": true
+            },
+            {
+              "item": "prior_conflict-L03-018-adaptive-base",
+              "answer": "2",
+              "said": "2",
+              "correct": true
+            },
+            {
+              "item": "prior_conflict-L03-019-adaptive-base",
+              "answer": "8",
+              "said": "8",
+              "correct": true
+            },
+            {
+              "item": "prior_conflict-L03-020-adaptive-base",
+              "answer": "10",
+              "said": "10",
+              "correct": true
+            },
+            {
+              "item": "prior_conflict-L03-021-adaptive-base",
+              "answer": "6",
+              "said": "6",
+              "correct": true
+            },
+            {
+              "item": "prior_conflict-L03-022-adaptive-base",
+              "answer": "7",
+              "said": "7",
+              "correct": true
+            },
+            {
+              "item": "prior_conflict-L03-023-adaptive-base",
+              "answer": "6",
+              "said": "6",
+              "correct": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

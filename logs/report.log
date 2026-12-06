@@ -1,0 +1,22 @@
+gemini:gemini-3.5-flash-lite Count overlapping circles      acc 12% (4%–20%)       no-image   7%  chance  33%
+gemini:gemini-3.5-flash-lite Count line crossings           acc 67% (55%–79%)      no-image   7%  chance  13%
+gemini:gemini-3.5-flash-lite Count grid rows and columns    acc 56% (38%–72%)      no-image   0%  chance  11%
+gemini:gemini-3.5-flash-lite Compare bars in a chart        acc 100% (100%–100%)   no-image   3%  chance  13%
+gemini:gemini-3.5-flash-lite Read an analogue gauge         acc 13% (4%–23%)       no-image   0%  chance   6%
+gemini:gemini-3.5-flash-lite Follow a tangled path          acc 59% (44%–72%)      no-image  10%  chance  27%
+gemini:gemini-3.5-flash-lite Familiar layout, one thing changed acc 74% (61%–87%)      no-image  27%  chance  21%
+gemini:gemini-3.8-flash Count overlapping circles      acc 54% (42%–68%)      no-image   0%  chance  33%
+gemini:gemini-3.8-flash Count line crossings           acc 100% (100%–100%)   no-image   7%  chance  13%
+gemini:gemini-3.8-flash Count grid rows and columns    acc 58% (43%–72%)      no-image   7%  chance  11%
+gemini:gemini-3.8-flash Compare bars in a chart        acc 100% (100%–100%)   no-image   3%  chance  13%
+gemini:gemini-3.8-flash Read an analogue gauge         acc 80% (68%–90%)      no-image   0%  chance   6%
+gemini:gemini-3.8-flash Follow a tangled path          acc 84% (71%–97%)      no-image  23%  chance  27%
+gemini:gemini-3.8-flash Familiar layout, one thing changed acc 96% (92%–99%)      no-image  24%  chance  21%
+gemini:gemini-4-hydrogen Count overlapping circles      acc 88% (76%–97%)      no-image   3%  chance  33%
+gemini:gemini-4-hydrogen Count line crossings           acc 100% (100%–100%)   no-image   7%  chance  13%
+gemini:gemini-4-hydrogen Count grid rows and columns    acc 100% (100%–100%)   no-image   0%  chance  11%
+gemini:gemini-4-hydrogen Compare bars in a chart        acc 100% (100%–100%)   no-image   3%  chance  13%
+gemini:gemini-4-hydrogen Read an analogue gauge         acc 89% (79%–97%)      no-image   0%  chance   6%
+gemini:gemini-4-hydrogen Follow a tangled path          acc 97% (90%–100%)     no-image  17%  chance  27%
+gemini:gemini-4-hydrogen Familiar layout, one thing changed acc 100% (100%–100%)   no-image  24%  chance  21%
+report written to report/index.html

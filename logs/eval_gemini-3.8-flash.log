@@ -1,0 +1,9 @@
+gemini:gemini-3.8-flash: 496 calls to make (539 cached)
+  call failed: 'parts'
+  100/496  (1 failed so far)
+  200/496  (1 failed so far)
+  300/496  (1 failed so far)
+  400/496  (1 failed so far)
+  with image: 82.3% of 809 correct   (1 calls failed; rerun to retry)
+gemini:gemini-3.8-flash: 1 calls to make (1034 cached)
+  with image: 82.2% of 810 correct

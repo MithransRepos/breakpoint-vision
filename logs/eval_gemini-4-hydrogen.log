@@ -1,0 +1,9 @@
+gemini:gemini-4-hydrogen: 495 calls to make (540 cached)
+  100/495  (0 failed so far)
+  call failed: The read operation timed out
+  200/495  (1 failed so far)
+  300/495  (1 failed so far)
+  400/495  (1 failed so far)
+  with image: 96.7% of 809 correct   (1 calls failed; rerun to retry)
+gemini:gemini-4-hydrogen: 1 calls to make (1034 cached)
+  with image: 96.5% of 810 correct
