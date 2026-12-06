@@ -1,0 +1,8 @@
+circle_count         mutants  40   killed  40   kill rate 100%
+line_intersections   mutants  40   killed  40   kill rate 100%
+grid_dims            mutants  40   killed  40   kill rate 100%
+bar_chart            mutants  40   killed  40   kill rate 100%
+gauge_read           mutants  40   killed  40   kill rate 100%
+path_trace           mutants  40   killed  40   kill rate 100%
+prior_conflict       mutants  40   killed  40   kill rate 100%
+all families         mutants 280   killed 280   kill rate 100%
