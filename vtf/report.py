@@ -1,0 +1,372 @@
+"""Turn graded runs into a scorecard.
+
+    python -m vtf.report --dataset dataset --runs runs --out report
+
+Writes report/index.html, report/REPORT.md, report/results.csv and charts.
+
+Statistics used:
+  * Per-family accuracy is the mean over all variants, with a 95% interval from
+    a bootstrap that resamples whole base scenes (variants of one scene are not
+    independent, so they are kept together).
+  * Per-level cells use Wilson 95% intervals.
+  * "Gain from seeing" = accuracy with the image minus accuracy without it.
+  * "Consistent" = share of base scenes where every variant got the same verdict.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import html
+import json
+import math
+import random
+import shutil
+from collections import defaultdict
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+
+from .dataset import load  # noqa: E402
+from .families import FAMILIES  # noqa: E402
+from .grading import grade  # noqa: E402
+
+COLOURS = ["#2a78d6", "#eb6834", "#1baf7a", "#9b5de5", "#c9a227", "#d6457b"]
+
+
+def wilson(k, n, z=1.96):
+    if n == 0:
+        return (0.0, 1.0)
+    p = k / n
+    d = 1 + z * z / n
+    c = (p + z * z / (2 * n)) / d
+    h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
+    return (max(0.0, c - h), min(1.0, c + h))
+
+
+def cluster_ci(groups: dict, reps=1000, seed=0):
+    """Bootstrap 95% interval for mean accuracy, resampling whole base scenes."""
+    keys = sorted(groups)
+    if not keys:
+        return (0.0, 1.0)
+    rng = random.Random(seed)
+    means = []
+    for _ in range(reps):
+        tot = n = 0
+        for k in rng.choices(keys, k=len(keys)):
+            tot += sum(groups[k])
+            n += len(groups[k])
+        means.append(tot / n)
+    means.sort()
+    return (means[int(0.025 * reps)], means[int(0.975 * reps) - 1])
+
+
+def pct(x):
+    return f"{100 * x:.0f}%"
+
+
+def analyse(dataset: Path, runs: Path):
+    items = {it.id: it for it in load(dataset)}
+    models = []
+    for d in sorted(p for p in runs.iterdir() if (p / "responses.jsonl").exists()):
+        meta = json.loads((d / "meta.json").read_text()) if (d / "meta.json").exists() else dict(model=d.name)
+        rs = [json.loads(line) for line in open(d / "responses.jsonl")]
+        # keep only replies given for the exact image now in the dataset, and grade them afresh
+        rs = [r for r in rs if r["item_id"] in items and r.get("sha256") == items[r["item_id"]].sha256]
+        for r in rs:
+            it = items[r["item_id"]]
+            r.update(grade(it.answer_type, it.answer, it.tolerance, r["response"]))
+        adaptive = json.loads((d / "adaptive.json").read_text()) if (d / "adaptive.json").exists() else None
+        fams = {}
+        for fam in FAMILIES:
+            img = [r for r in rs if r["mode"] == "image" and items[r["item_id"]].family == fam]
+            if not img:
+                continue
+            blind = [r for r in rs if r["mode"] == "blind" and items[r["item_id"]].family == fam]
+            groups = defaultdict(list)
+            for r in img:
+                groups[items[r["item_id"]].base_id].append(r["correct"])
+            levels = defaultdict(lambda: [0, 0, defaultdict(list), 0.0])
+            for r in img:
+                it = items[r["item_id"]]
+                c = levels[it.level]
+                c[0] += r["correct"]
+                c[1] += 1
+                c[2][it.base_id].append(r["correct"])
+                c[3] += it.chance
+            expected = sum(1 for it in items.values() if it.family == fam)
+            full = [g for g in groups.values() if len(g) > 1]
+            acc = sum(r["correct"] for r in img) / len(img)
+            bacc = sum(r["correct"] for r in blind) / len(blind) if blind else None
+            fams[fam] = dict(
+                n=len(img), missing=expected - len(img), scenes=len(groups), acc=acc, ci=cluster_ci(groups),
+                blind=bacc, blind_n=len(blind),
+                chance=sum(items[r["item_id"]].chance for r in img) / len(img),
+                gain=(acc - bacc) if bacc is not None else None,
+                parse_fail=sum(not r["parse_ok"] for r in img) / len(img),
+                off_format=sum(not r["on_format"] for r in img) / len(img),
+                consistent=(sum(len(set(g)) == 1 for g in full) / len(full)) if full else None,
+                all_variants=(sum(all(g) for g in full) / len(full)) if full else None,
+                levels={lv: dict(k=k, n=n, acc=k / n, ci=cluster_ci(g), chance=ch / n)
+                        for lv, (k, n, g, ch) in sorted(levels.items())},
+                failures=[r for r in img if not r["correct"]][:200])
+        models.append(dict(name=meta["model"], simulated=meta.get("simulated", False), families=fams,
+                           adaptive=adaptive, responses=rs))
+    return items, models
+
+
+def chart_levels(models, out: Path):
+    fams = [f for f in FAMILIES if any(f in m["families"] for m in models)]
+    fig, axes = plt.subplots(2, 4, figsize=(17, 7), sharey=True)
+    for ax, fam in zip(axes.flat, fams):
+        chance = {}
+        for i, m in enumerate(models):
+            f = m["families"].get(fam)
+            if not f:
+                continue
+            lv = sorted(f["levels"])
+            acc = [f["levels"][x]["acc"] for x in lv]
+            lo = [f["levels"][x]["ci"][0] for x in lv]
+            hi = [f["levels"][x]["ci"][1] for x in lv]
+            ax.plot(lv, acc, marker="o", color=COLOURS[i % 6], label=m["name"], linewidth=2)
+            ax.fill_between(lv, lo, hi, color=COLOURS[i % 6], alpha=0.12)
+            chance.update({x: f["levels"][x]["chance"] for x in lv})
+        if chance:
+            cl = sorted(chance)
+            ax.plot(cl, [chance[x] for x in cl], color="#888", linestyle="--", linewidth=1)
+            ax.text(cl[-1], chance[cl[-1]] + 0.03, "chance", color="#666", fontsize=8, ha="right")
+        ax.set_title(FAMILIES[fam].title, fontsize=11)
+        ax.set_ylim(-0.03, 1.03)
+        ax.set_xlabel("difficulty level")
+        ax.set_xticks(sorted(chance) or [1])
+        ax.grid(alpha=0.25)
+    for ax in axes.flat[len(fams):]:
+        ax.axis("off")
+    axes[0][0].set_ylabel("accuracy")
+    axes[1][0].set_ylabel("accuracy")
+    axes[0][0].legend(fontsize=8, loc="lower left")
+    fig.suptitle("Accuracy by difficulty level (shaded: 95% interval, resampling whole scenes)", fontsize=13)
+    fig.tight_layout()
+    fig.savefig(out / "accuracy_by_level.png", dpi=110)
+    plt.close(fig)
+
+
+def write_csv(items, models, out: Path):
+    with open(out / "results.csv", "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow("model family level variant base_id item_id mode answer parsed correct parse_ok on_format".split())
+        for m in models:
+            for r in m["responses"]:
+                it = items[r["item_id"]]
+                w.writerow([m["name"], it.family, it.level, it.variant, it.base_id, it.id, r["mode"],
+                            it.answer, r["parsed"], int(r["correct"]), int(r["parse_ok"]), int(r["on_format"])])
+
+
+def table_rows(models):
+    rows = []
+    for m in models:
+        for fam, f in m["families"].items():
+            rows.append([
+                m["name"], FAMILIES[fam].title, str(f["n"]) + (f" ({f['missing']} missing)" if f["missing"] else ""),
+                f"{pct(f['acc'])} ({pct(f['ci'][0])}–{pct(f['ci'][1])})",
+                pct(f["blind"]) if f["blind"] is not None else "–", pct(f["chance"]),
+                (f"{100 * f['gain']:+.0f} pts" if f["gain"] is not None else "–"),
+                pct(f["all_variants"]) if f["all_variants"] is not None else "–",
+                pct(f["consistent"]) if f["consistent"] is not None else "–",
+                pct(f["parse_fail"])])
+    return rows
+
+
+def prior_rows(items, models):
+    """Memory versus seeing: on changed layouts, how often is the usual value given?"""
+    rows = []
+    for m in models:
+        rs = [r for r in m["responses"] if r["mode"] == "image" and items[r["item_id"]].family == "prior_conflict"]
+        ctrl = [r for r in rs if items[r["item_id"]].level == 1]
+        chg = [r for r in rs if items[r["item_id"]].level > 1]
+        if not chg or not ctrl:
+            continue
+        usual = sum(r["parsed"] == str(items[r["item_id"]].scene["layout"]["usual"]) for r in chg)
+        wrong = sum(not r["correct"] for r in chg)
+        rows.append([m["name"], f"{pct(sum(r['correct'] for r in ctrl) / len(ctrl))} of {len(ctrl)}",
+                     f"{pct(sum(r['correct'] for r in chg) / len(chg))} of {len(chg)}",
+                     f"{usual} of {wrong}" if wrong else "no wrong answers"])
+    return rows
+
+
+PRIOR_HEAD = ["Model", "Usual layout (control)", "Changed layout", "Wrong answers that gave the usual value"]
+PRIOR_TEXT = ("Familiar objects drawn with one thing changed: a chessboard with 9 columns, a star with 6 points, a clock with 13 marks. "
+              "A model that answers from memory gives the usual value instead of counting.")
+
+HEAD = ["Model", "Task", "Items graded", "Accuracy (95% interval)", "No image", "Chance", "Gain from seeing",
+        "Scenes with every variant right", "Scenes with the same verdict on every variant", "Unparseable"]
+
+
+def gauge_rows(items, models):
+    """Tolerance sensitivity for gauge reading: strict scoring versus within 5% of the scale."""
+    rows = []
+    for m in models:
+        rs = [r for r in m["responses"] if r["mode"] == "image" and items[r["item_id"]].family == "gauge_read"]
+        if not rs:
+            continue
+        loose = 0
+        for r in rs:
+            it = items[r["item_id"]]
+            span = it.scene["layout"]["vmax"] - it.scene["layout"]["vmin"]
+            loose += grade("number", it.answer, 0.05 * span, r["response"])["correct"]
+        rows.append([m["name"], f"{pct(sum(r['correct'] for r in rs) / len(rs))} of {len(rs)}", f"{pct(loose / len(rs))} of {len(rs)}"])
+    return rows
+
+
+GAUGE_HEAD = ["Model", "Strict (within 1 to 1.5% of the scale)", "Lenient (within 5% of the scale)"]
+
+
+def adaptive_rows(models):
+    rows = []
+    for m in models:
+        if not m["adaptive"]:
+            continue
+        for r in m["adaptive"]["results"]:
+            if r.get("breaking_point") is None:
+                top = "search failed (API errors)"
+            else:
+                top = f"level {r['breaking_point']} of {r['max_level']}" + (" (never failed)" if r.get("reached_top") else "")
+            rows.append([m["name"], FAMILIES[r["family"]].title, top,
+                         "  ".join(f"L{t['level']}: {t['correct']}/{t['asked']}" for t in r["trace"])])
+    return rows
+
+
+ADAPT_HEAD = ["Model", "Task", "Highest level passed", "Correct answers per level climbed"]
+ADAPT_TEXT = ("Each model climbs the difficulty ladder on freshly generated items, 8 per level. A level is passed at 60% correct and at least "
+              "25 points above chance. The climb stops after two failed levels in a row. With 8 items per level this is a coarse estimate.")
+
+
+def write_md(items, models, ver, out: Path, sim_note):
+    L = ["# Breakpoint: scorecard", ""]
+    if sim_note:
+        L += [f"> {sim_note}", ""]
+    L += ["## Results by model and task", "", "| " + " | ".join(HEAD) + " |", "|" + "---|" * len(HEAD)]
+    L += ["| " + " | ".join(r) + " |" for r in table_rows(models)]
+    if adaptive_rows(models):
+        L += ["", "## Breaking point (adaptive search)", "", ADAPT_TEXT, "", "| " + " | ".join(ADAPT_HEAD) + " |", "|" + "---|" * len(ADAPT_HEAD)]
+        L += ["| " + " | ".join(r) + " |" for r in adaptive_rows(models)]
+    if gauge_rows(items, models):
+        L += ["", "## Gauge reading: how strict is the scoring?", "", "| " + " | ".join(GAUGE_HEAD) + " |", "|" + "---|" * len(GAUGE_HEAD)]
+        L += ["| " + " | ".join(r) + " |" for r in gauge_rows(items, models)]
+    if prior_rows(items, models):
+        L += ["", "## Memory versus seeing", "", PRIOR_TEXT, "", "| " + " | ".join(PRIOR_HEAD) + " |", "|" + "---|" * len(PRIOR_HEAD)]
+        L += ["| " + " | ".join(r) + " |" for r in prior_rows(items, models)]
+    L += ["", "![Accuracy by level](accuracy_by_level.png)", "", "## Dataset validation", "",
+          f"Seed {ver['seed']}, {ver['total_items']} items, fingerprint `{ver['manifest_sha256'][:16]}`.", "",
+          "| Task | Base scenes | Items | Candidates rejected | Pixel re-check agrees | Distinct answers | Most common answer |", "|---|---|---|---|---|---|---|"]
+    for fam, r in ver["families"].items():
+        L.append(f"| {FAMILIES[fam].title} | {r['base_scenes']} | {r['items']} | {r['candidates_rejected']} | "
+                 f"{r['pixel_agreement']}/{r['pixel_checks']} | {r['distinct_answers']} | {pct(r['most_common_answer_share'])} of scenes |")
+    (out / "REPORT.md").write_text("\n".join(L) + "\n")
+
+
+CSS = """body{font:15px/1.5 -apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#1c1c1c;max-width:1180px;margin:32px auto;padding:0 20px}
+h1{font-size:26px}h2{font-size:19px;margin-top:38px;border-bottom:1px solid #ddd;padding-bottom:6px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:7px 10px;border-bottom:1px solid #e6e6e6;text-align:left}
+th{background:#f5f6f8}td.num{text-align:right;font-variant-numeric:tabular-nums}
+.note{background:#fff5e0;border-left:4px solid #e0a020;padding:10px 14px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.card{border:1px solid #ddd;border-radius:8px;padding:10px;font-size:13px}.card img{width:100%;border:1px solid #eee}
+.ok{color:#17803d;font-weight:600}.bad{color:#c0271f;font-weight:600}.muted{color:#666}img.chart{max-width:100%}"""
+
+
+def write_html(items, models, ver, dataset: Path, out: Path, sim_note):
+    e = html.escape
+    samples = out / "samples"
+    shutil.rmtree(samples, ignore_errors=True)
+    samples.mkdir()
+
+    def img(it):
+        dst = samples / Path(it.image).name
+        shutil.copy(dataset / it.image, dst)
+        return f"samples/{dst.name}"
+
+    def table(head, rows):
+        return ("<table><tr>" + "".join(f"<th>{e(h)}</th>" for h in head) + "</tr>" +
+                "".join("<tr>" + "".join(f"<td>{e(c)}</td>" for c in r) + "</tr>" for r in rows) + "</table>")
+
+    H = [f"<!doctype html><meta charset=utf-8><title>Breakpoint scorecard</title><style>{CSS}</style>",
+         "<h1>Breakpoint: scorecard</h1>",
+         f"<p class=muted>{ver['total_items']} items · {len(ver['families'])} task families · seed {ver['seed']} · "
+         f"dataset fingerprint <code>{ver['manifest_sha256'][:16]}</code></p>"]
+    if sim_note:
+        H.append(f"<div class=note>{e(sim_note)}</div>")
+    H += ["<h2>Results by model and task</h2>", table(HEAD, table_rows(models)),
+          "<p class=muted>Accuracy interval: bootstrap over base scenes. “No image” is the same model answering the question with "
+          "no picture; “Gain from seeing” is the difference. “Consistent” is the share of scenes where the restyled, reworded "
+          "and mirrored versions all got the same verdict, right or wrong. The reworded variant uses the same image as the base with a different question.</p>"]
+    if adaptive_rows(models):
+        H += ["<h2>Breaking point (adaptive search)</h2>", f"<p>{e(ADAPT_TEXT)}</p>", table(ADAPT_HEAD, adaptive_rows(models))]
+    if gauge_rows(items, models):
+        H += ["<h2>Gauge reading: how strict is the scoring?</h2>", table(GAUGE_HEAD, gauge_rows(items, models))]
+    if prior_rows(items, models):
+        H += ["<h2>Memory versus seeing</h2>", f"<p>{e(PRIOR_TEXT)}</p>", table(PRIOR_HEAD, prior_rows(items, models))]
+    H += ["<h2>Accuracy by difficulty level</h2>", "<img class=chart src='accuracy_by_level.png'>"]
+
+    H += ["<h2>Dataset validation</h2>",
+          "<p>Every image was checked by a second program that works the answer out again from the pixels alone. "
+          "Candidates where the two disagreed were discarded before the dataset was written.</p>",
+          table(["Task", "Base scenes", "Items", "Candidates rejected", "Pixel re-check agrees", "Distinct answers", "Most common answer"],
+                [[FAMILIES[f].title, str(r["base_scenes"]), str(r["items"]), str(r["candidates_rejected"]),
+                  f"{r['pixel_agreement']}/{r['pixel_checks']}", str(r["distinct_answers"]),
+                  f"{pct(r['most_common_answer_share'])} of scenes"] for f, r in ver["families"].items()])]
+
+    H.append("<h2>Sample tasks (one per family, easy and hard)</h2><div class=grid>")
+    for fam in ver["families"]:
+        base = [it for it in items.values() if it.family == fam and it.variant == "base"]
+        lv = sorted({it.level for it in base})
+        for level in (lv[0], lv[-1]):
+            it = next(i for i in base if i.level == level)
+            H.append(f"<div class=card><img src='{img(it)}'><b>{e(FAMILIES[fam].title)}</b> · level {level}<br>"
+                     f"{e(it.question.split(chr(10))[0])}<br>Answer: <span class=ok>{e(it.answer)}</span></div>")
+    H.append("</div>")
+
+    for m in models:
+        fails = []
+        for fam, f in m["families"].items():
+            fails += f["failures"][:2]
+        if not fails:
+            continue
+        H.append(f"<h2>Example failures: {e(m['name'])}</h2><div class=grid>")
+        for r in fails:
+            it = items[r["item_id"]]
+            H.append(f"<div class=card><img src='{img(it)}'><b>{e(FAMILIES[it.family].title)}</b> · level {it.level} · {e(it.variant)}<br>"
+                     f"{e(it.question.split(chr(10))[0])}<br>Expected <span class=ok>{e(it.answer)}</span>, "
+                     f"model said <span class=bad>{e(str(r['parsed']))}</span></div>")
+        H.append("</div>")
+    (out / "index.html").write_text("\n".join(H))
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--dataset", default="dataset")
+    ap.add_argument("--runs", default="runs")
+    ap.add_argument("--out", default="report")
+    a = ap.parse_args()
+    dataset, out = Path(a.dataset), Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    items, models = analyse(dataset, Path(a.runs))
+    if not models:
+        raise SystemExit("no runs found; run `python -m vtf.evaluate` first")
+    ver = json.loads((dataset / "verification.json").read_text())
+    sims = [m["name"] for m in models if m["simulated"]]
+    sim_note = (f"{', '.join(sims)} are built-in simulated stand-ins used to test the pipeline offline. "
+                "Their numbers are not measurements of any real model.") if sims else ""
+    chart_levels(models, out)
+    write_csv(items, models, out)
+    write_md(items, models, ver, out, sim_note)
+    write_html(items, models, ver, dataset, out, sim_note)
+    for r in table_rows(models):
+        print(f"{r[0]:22} {r[1]:30} acc {r[3]:18} no-image {r[4]:>4}  chance {r[5]:>4}")
+    print(f"report written to {out}/index.html")
+
+
+if __name__ == "__main__":
+    main()
