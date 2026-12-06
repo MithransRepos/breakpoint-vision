@@ -179,6 +179,24 @@ def table_rows(models):
     return rows
 
 
+OVERALL_HEAD = ["Model", "Correct with the picture", "Correct with no picture"]
+OVERALL_TEXT = ("Every item counts once, all tasks together. The tasks differ a lot, so read this "
+                "next to the per-task table below, not instead of it.")
+
+
+def overall_rows(models):
+    """One row per model: share correct over every graded item, with and without the picture."""
+    rows = []
+    for m in models:
+        cell = []
+        for mode in ("image", "blind"):
+            rs = [r for r in m["responses"] if r["mode"] == mode]
+            k = sum(r["correct"] for r in rs)
+            cell.append(f"{100 * k / len(rs):.1f}% ({k} of {len(rs)})" if rs else "–")
+        rows.append([m["name"], *cell])
+    return rows
+
+
 def prior_rows(items, models):
     """Memory versus seeing: on changed layouts, how often is the usual value given?"""
     rows = []
@@ -247,7 +265,9 @@ def write_md(items, models, ver, out: Path, sim_note):
     L = ["# Breakpoint: scorecard", ""]
     if sim_note:
         L += [f"> {sim_note}", ""]
-    L += ["## Results by model and task", "", "| " + " | ".join(HEAD) + " |", "|" + "---|" * len(HEAD)]
+    L += ["## Overall", "", OVERALL_TEXT, "", "| " + " | ".join(OVERALL_HEAD) + " |", "|" + "---|" * len(OVERALL_HEAD)]
+    L += [f"| {r[0]} | **{r[1]}** | {r[2]} |" for r in overall_rows(models)]
+    L += ["", "## Results by model and task", "", "| " + " | ".join(HEAD) + " |", "|" + "---|" * len(HEAD)]
     L += ["| " + " | ".join(r) + " |" for r in table_rows(models)]
     if adaptive_rows(models):
         L += ["", "## Breaking point (adaptive search)", "", ADAPT_TEXT, "", "| " + " | ".join(ADAPT_HEAD) + " |", "|" + "---|" * len(ADAPT_HEAD)]
@@ -288,9 +308,11 @@ def write_html(items, models, ver, dataset: Path, out: Path, sim_note):
         shutil.copy(dataset / it.image, dst)
         return f"samples/{dst.name}"
 
-    def table(head, rows):
+    def table(head, rows, bold=()):
+        def cell(i, c):
+            return f"<td><b>{e(c)}</b></td>" if i in bold else f"<td>{e(c)}</td>"
         return ("<table><tr>" + "".join(f"<th>{e(h)}</th>" for h in head) + "</tr>" +
-                "".join("<tr>" + "".join(f"<td>{e(c)}</td>" for c in r) + "</tr>" for r in rows) + "</table>")
+                "".join("<tr>" + "".join(cell(i, c) for i, c in enumerate(r)) + "</tr>" for r in rows) + "</table>")
 
     H = [f"<!doctype html><meta charset=utf-8><title>Breakpoint scorecard</title><style>{CSS}</style>",
          "<h1>Breakpoint: scorecard</h1>",
@@ -298,7 +320,8 @@ def write_html(items, models, ver, dataset: Path, out: Path, sim_note):
          f"dataset fingerprint <code>{ver['manifest_sha256'][:16]}</code></p>"]
     if sim_note:
         H.append(f"<div class=note>{e(sim_note)}</div>")
-    H += ["<h2>Results by model and task</h2>", table(HEAD, table_rows(models)),
+    H += ["<h2>Overall</h2>", f"<p>{e(OVERALL_TEXT)}</p>", table(OVERALL_HEAD, overall_rows(models), bold=(1,)),
+          "<h2>Results by model and task</h2>", table(HEAD, table_rows(models)),
           "<p class=muted>Accuracy interval: bootstrap over base scenes. “No image” is the same model answering the question with "
           "no picture; “Gain from seeing” is the difference. “Consistent” is the share of scenes where the restyled, reworded "
           "and mirrored versions all got the same verdict, right or wrong. The reworded variant uses the same image as the base with a different question.</p>"]

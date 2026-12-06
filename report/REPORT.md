@@ -1,5 +1,15 @@
 # Breakpoint: scorecard
 
+## Overall
+
+Every item counts once, all tasks together. The tasks differ a lot, so read this next to the per-task table below, not instead of it.
+
+| Model | Correct with the picture | Correct with no picture |
+|---|---|---|
+| gemini:gemini-3.5-flash-lite | **55.6% (450 of 810)** | 8.9% (20 of 225) |
+| gemini:gemini-3.8-flash | **82.2% (666 of 810)** | 10.2% (23 of 225) |
+| gemini:gemini-4-hydrogen | **96.5% (782 of 810)** | 8.9% (20 of 225) |
+
 ## Results by model and task
 
 | Model | Task | Items graded | Accuracy (95% interval) | No image | Chance | Gain from seeing | Scenes with every variant right | Scenes with the same verdict on every variant | Unparseable |
