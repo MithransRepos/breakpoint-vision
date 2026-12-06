@@ -119,7 +119,7 @@ python -m vtf.adaptive --models gemini:<model-id>            # breaking-point se
 python -m vtf.report                                         # writes report/
 ```
 
-A full run is 1,035 calls per model (810 with the image, 225 without). The breaking-point search adds roughly 150 to 450 more, depending on how far the model climbs. Adapters for Anthropic, OpenAI and OpenRouter are included but have not been run against live APIs.
+A full run is 1,035 calls per model (810 with the image, 225 without). The breaking-point search adds roughly 300 to 500 more, depending on how far the model climbs. Adapters for Anthropic, OpenAI and OpenRouter are included but have not been run against live APIs.
 
 ## What is in the repository
 
