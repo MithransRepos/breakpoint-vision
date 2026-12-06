@@ -1,0 +1,10 @@
+810 items written to dataset/  (seed 2026)
+family               scenes  items  rejected   pixel checks agree
+circle_count             30    120         0        120/120
+line_intersections       30    120         3        120/120
+grid_dims                30    120         0        120/120
+bar_chart                30     90         0         90/90
+gauge_read               30     90         0         90/90
+path_trace               30     90         0         90/90
+prior_conflict           45    180         0        180/180
+manifest fingerprint: 724cbb9feb705ac2

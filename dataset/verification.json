@@ -1,0 +1,81 @@
+{
+  "seed": 2026,
+  "levels": 6,
+  "per_level": 5,
+  "families": {
+    "circle_count": {
+      "base_scenes": 30,
+      "items": 120,
+      "candidates_rejected": 0,
+      "reject_reasons": {},
+      "pixel_checks": 120,
+      "pixel_agreement": 120,
+      "distinct_answers": 13,
+      "most_common_answer_share": 0.133
+    },
+    "line_intersections": {
+      "base_scenes": 30,
+      "items": 120,
+      "candidates_rejected": 3,
+      "reject_reasons": {
+        "verifier": 3
+      },
+      "pixel_checks": 120,
+      "pixel_agreement": 120,
+      "distinct_answers": 12,
+      "most_common_answer_share": 0.233
+    },
+    "grid_dims": {
+      "base_scenes": 30,
+      "items": 120,
+      "candidates_rejected": 0,
+      "reject_reasons": {},
+      "pixel_checks": 120,
+      "pixel_agreement": 120,
+      "distinct_answers": 23,
+      "most_common_answer_share": 0.1
+    },
+    "bar_chart": {
+      "base_scenes": 30,
+      "items": 90,
+      "candidates_rejected": 0,
+      "reject_reasons": {},
+      "pixel_checks": 90,
+      "pixel_agreement": 90,
+      "distinct_answers": 15,
+      "most_common_answer_share": 0.133
+    },
+    "gauge_read": {
+      "base_scenes": 30,
+      "items": 90,
+      "candidates_rejected": 0,
+      "reject_reasons": {},
+      "pixel_checks": 90,
+      "pixel_agreement": 90,
+      "distinct_answers": 27,
+      "most_common_answer_share": 0.067
+    },
+    "path_trace": {
+      "base_scenes": 30,
+      "items": 90,
+      "candidates_rejected": 0,
+      "reject_reasons": {},
+      "pixel_checks": 90,
+      "pixel_agreement": 90,
+      "distinct_answers": 5,
+      "most_common_answer_share": 0.333
+    },
+    "prior_conflict": {
+      "base_scenes": 45,
+      "items": 180,
+      "candidates_rejected": 0,
+      "reject_reasons": {},
+      "pixel_checks": 180,
+      "pixel_agreement": 180,
+      "distinct_answers": 13,
+      "most_common_answer_share": 0.222
+    }
+  },
+  "total_items": 810,
+  "manifest_sha256": "724cbb9feb705ac2989fd1e82f59a6db8930b2c6f262acfcde55db431fd8c3e9"
+}
