@@ -43,7 +43,7 @@ Three Google Gemini models of different sizes were each asked 1,035 questions on
 1. **One score hides the shape of the failure.** All three models are perfect at comparing bars, even at level 12 where the winner leads by about 1%. The same small model that never misses a bar gets 12% on counting circles.
 2. **Counting overlapping circles breaks every model.** Highest level passed on fresh pictures: 0, 2 and 5 of 12. The large model is 20 of 20 up to level 4 (9 to 11 circles) and 9 of 20 at level 6.
 3. **Grid size separates the large model from the other two.** Small and mid both fall apart past level 3 (roughly 7 by 9); the large model is 120 of 120 and passes all 12 levels of the search.
-4. **The small model answers from memory.** On familiar objects drawn normally it scores 100%. With one thing changed it scores 62%, and 36 of its 46 wrong answers are the usual value (8 columns, 5 points, 12 marks). The mid model does this 6 times; the large model never.
+4. **The small model answers from memory, on clock faces.** On familiar objects drawn normally it scores 100%. With one thing changed it scores 62%. All 36 clock faces with 10, 11, 13 or 14 tick marks were answered "12", so 36 of its 46 wrong answers are the usual value. It counted the changed chessboards, dice and traffic lights correctly. The mid model made the same clock error 6 times; the large model never.
 5. **Gauge errors are near misses, not blindness.** Under strict scoring the small model gets 13%; within 5% of the scale it gets 60%. Mid and large reach 100% at 5%.
 6. **Consistency is its own signal.** The mid model gives the same verdict on every variant of a circle scene in only 40% of scenes: restyling or mirroring the same picture changes whether it counts correctly.
 7. **Guessing does not explain any of it.** Without the image the models score about 9 to 10%, close to or below the chance rate.
@@ -54,7 +54,7 @@ Three Google Gemini models of different sizes were each asked 1,035 questions on
 - **Counting anything that overlaps** (cells, parts, items) is not: even the large model drops below 50% at 13 to 15 circles.
 - **Table and form structure** needs the large model. The two smaller ones miscount rows and columns once a grid passes about 7 by 9.
 - **Meter reading** with the smaller models needs a tolerance band or a second check; the small model is within 5% of the scale only 60% of the time.
-- **Inspection for "something is different"** should not use the small model: it reports what such an object usually looks like.
+- **Inspection for "something is different"** needs care with the small model: on clock faces it reported the usual 12 marks every time, whatever was drawn.
 
 These are statements about clean synthetic graphics with 15 to 20 items per level. They show where to look, not a guarantee for photographs.
 
