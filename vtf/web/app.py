@@ -5,7 +5,8 @@ Routes (all under /api/index, chosen by the `r` query parameter):
     POST r=item     generate and verify one image
     POST r=mutate   corrupt that image and show the checker's verdict
     POST r=ask      put the question to one model and grade the reply
-    POST r=event    record one anonymous usage event (see analytics.py)
+    POST r=step     record one anonymous usage event (see analytics.py). The route has a
+                    neutral name so that content blockers do not drop it by pattern.
 
 Error contract. A request the server refuses (bad input, rate limit, foreign
 origin) gets a 4xx/5xx status and {"error": message}. A model call that fails
@@ -74,7 +75,7 @@ class App:
             if method == "GET" and route == "meta":
                 return 200, self.meta()
             handlers = {"item": self._item, "mutate": self._mutate, "ask": self._ask,
-                        "event": lambda data, who: self._event(data, who, headers)}
+                        "step": lambda data, who: self._event(data, who, headers)}
             if method != "POST" or route not in handlers:
                 raise ApiError("Not found.", 404)
             return 200, handlers[route](self._json_body(body, headers), visitor)

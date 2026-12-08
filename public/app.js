@@ -48,7 +48,7 @@
   const session = [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, '0')).join('');
   function track(event, props = {}) {
     if (!state.meta || !state.meta.analytics) return;
-    fetch('/api/index?r=event', { method: 'POST', headers: { 'content-type': 'application/json' }, keepalive: true,
+    fetch('/api/index?r=step', { method: 'POST', headers: { 'content-type': 'application/json' }, keepalive: true,
       body: JSON.stringify({ event, session, props }) }).catch(() => {});
   }
   const outcome = r => (r.error ? 'failed' : r.correct ? 'correct' : 'wrong');
