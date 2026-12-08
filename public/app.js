@@ -328,6 +328,7 @@
     const big = $('.big b', col), status = $('.status', col), rows = $('.rows', col);
     const maxMisses = state.meta.rule.stop_after_failed_levels;
     let passed = 0, misses = 0, topPassed = false, failedAny = false;
+    const wrong = [];                                 // every image the model got wrong, in the order asked
     for (let level = 1; level <= fam.max_level && misses < maxMisses && !state.stopAsked; level++) {
       const row = el('div', 'lv'), chips = el('div', 'chips'), verdict = el('span', 'verdict');
       row.append(el('span', 'n', 'L' + level), chips, verdict);
@@ -355,6 +356,7 @@
         r.model = m.letter + ' · ' + m.name;
         results[i] = r;
         finishChip(chip, r, level, i + 1);
+        if (r.item && !r.error && !r.correct) wrong.push({ level, index: i, chip, r });
         if (!state.stopAsked) { answered++; progress(); }
       });
       await pool(tasks, PARALLEL_CALLS);
@@ -384,6 +386,14 @@
       : topPassed ? 'Finished. Reached the top: level ' + passed + ' passed, but at least one lower level failed on the way.'
       : passed === 0 ? 'Finished. Breaking point found: the model does not pass even level 1 of this task.'
       : 'Finished. Breaking point found: the model passes up to level ' + passed + ' and fails beyond it.', false);
+    // Show a failure without being asked: the first wrong image above the highest level passed.
+    // A square the visitor already opened, or the other model's failure, is left in place.
+    wrong.sort((a, b) => a.level - b.level || a.index - b.index);
+    const example = wrong.find(w => w.level > passed) || wrong[0];
+    if (example && !state.stopAsked && $('#l-detail').hidden) {
+      showDetail(example.chip, example.r);
+      status.append(' The first image it got wrong at level ' + example.level + ' is shown below.');
+    }
   }
 
   async function runLadder() {
@@ -405,7 +415,7 @@
       status.setAttribute('role', 'status');
       setStatus(status, 'Starting…', true);
       big.append(el('b', '', '0'), el('span', '', 'highest level passed, of ' + fam.max_level));
-      col.append(title(m), big, status, el('div', 'rows'));   // progress sits above the rows, where it is seen
+      col.append(title(m), big, status, el('p', 'tap', 'Click any square to see that image and what the model said.'), el('div', 'rows'));   // progress sits above the rows, where it is seen
       $('#l-cols').append(col);
       return climb(m, fam, batch, seed, col).catch(e => setStatus(status, e.message, false));
     }));
