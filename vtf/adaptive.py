@@ -29,15 +29,7 @@ from .dataset import make_items
 from .evaluate import run_one, slug
 from .families import FAMILIES
 from .models import load_env
-
-THRESHOLD = 0.6               # share correct needed to pass a level
-MARGIN_OVER_CHANCE = 0.25     # and at least this far above the chance rate
-MAX_MISSES = 2                # consecutive failed levels that end the search
-
-
-def level_passed(correct: int, asked: int, chance: float, threshold: float = THRESHOLD) -> bool:
-    """The one definition of passing a level. The live demo's page applies the same rule."""
-    return asked > 0 and correct / asked >= max(threshold, chance + MARGIN_OVER_CHANCE)
+from .protocol import MARGIN_OVER_CHANCE, MAX_MISSES, THRESHOLD, level_passed
 
 
 def search(model, family, out: Path, master=2026, batch=8, threshold=THRESHOLD, log=print):

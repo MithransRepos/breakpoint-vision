@@ -1,4 +1,5 @@
 """Tests for the live demo's web API (vtf/web). No network is used: the transport is a fake."""
+import io
 import json
 import shutil
 import socket
@@ -11,7 +12,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from vtf.adaptive import level_passed
+from vtf.protocol import level_passed, never_failed
 from vtf.providers import PROVIDERS, Call, ReplyFormatError
 from vtf.web.app import App
 from vtf.web.config import Settings
@@ -186,6 +187,16 @@ class Asking(unittest.TestCase):
             self.assertTrue(out["error"], reply)
             self.assertFalse(out["parse_ok"])
 
+    def test_an_unexpected_error_is_logged_without_its_message_and_answered_with_500(self):
+        app, _ = make_app()
+        with mock.patch("vtf.web.app.build_item", side_effect=RuntimeError("quotes " + SECRET)), \
+                mock.patch("sys.stderr", new_callable=io.StringIO) as log:
+            status, out = post(app, "ask", own())
+        self.assertEqual((status, out), (500, {"error": "Server error (RuntimeError)."}))
+        self.assertIn("Unhandled RuntimeError in POST 'ask'", log.getvalue())
+        self.assertIn("app.py", log.getvalue())
+        self.assertNotIn(SECRET, log.getvalue())
+
     def test_huge_or_hostile_replies_are_cut_before_grading(self):
         for text in ("\n" * 2_000_000, "9" * 50_000, "ANSWER: " + "9" * 7000, "1x" * 30_000):
             app, _ = make_app(FakeTransport(openai_reply(text)))
@@ -227,6 +238,7 @@ class Asking(unittest.TestCase):
             with self.assertRaises(ReplyFormatError):
                 provider.reply_text({"unexpected": True})
         self.assertEqual(PROVIDERS["anthropic"].request("m", SECRET, "q", None).body["max_tokens"], 1024)
+        self.assertEqual(PROVIDERS["anthropic"].request("m", SECRET, "q", None, max_tokens=16000).body["max_tokens"], 8192)
         self.assertNotIn("generationConfig", PROVIDERS["gemini"].request("m", SECRET, "q", None).body)
 
 
@@ -456,6 +468,11 @@ class RealConnection(unittest.TestCase):
 
 
 class Rule(unittest.TestCase):
+    def test_never_failed_needs_every_level_passed(self):
+        self.assertTrue(never_failed([dict(passed=True), dict(passed=True)]))
+        self.assertFalse(never_failed([dict(passed=True), dict(passed=False), dict(passed=True)]))
+        self.assertFalse(never_failed([]))
+
     def test_level_passed(self):
         self.assertTrue(level_passed(3, 4, 0.2))
         self.assertFalse(level_passed(2, 4, 0.2))

@@ -91,7 +91,7 @@ Python 3.12 or newer.
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 sh run_all.sh
 ```
 
@@ -112,7 +112,7 @@ sh run_all.sh gemini:gemini-3.8-flash
 Step by step:
 
 ```bash
-python -m unittest discover -s tests                         # 17 tests
+python -m unittest discover -s tests                         # 62 tests
 python -m vtf.mutate                                         # mutation test of the pixel checker
 python -m vtf.dataset --seed 2026 --levels 6 --per-level 5   # writes dataset/
 python -m vtf.evaluate --models gemini:<model-id> --limit 1  # cheap smoke run first
@@ -158,7 +158,7 @@ MIT licence.
 
 The demo at https://breakpoint-vision.vercel.app runs the same generator, checker and grader as the benchmark. A visitor can generate a fresh verified image, corrupt it and watch the checker catch the mismatch, ask a model with and without the image, and climb the difficulty ladder to find a model's breaking point, for one model or two side by side. Any vision model can be tested with the visitor's own key: Gemini, OpenAI, Anthropic, OpenRouter, or any OpenAI-compatible endpoint.
 
-Run it locally with `python dev_server.py` and open http://localhost:8000.
+Run it locally with `python dev_server.py` and open http://localhost:8000. The demo needs only `requirements.txt`. Two optional environment variables set the per-visitor hourly limits: `REQUESTS_PER_HOUR` (default 3000, every request) and `ASKS_PER_HOUR` (default 600, model calls).
 
 How it is built:
 

@@ -1,4 +1,4 @@
-"""The six task families.
+"""The seven task families.
 
 Each family has three pure functions:
     build(rng, level)      -> scene dict  {geom, layout, answer, chance, tolerance}

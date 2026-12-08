@@ -2,12 +2,13 @@
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from PIL import ImageDraw
 
 from vtf.core import STYLES, rng_for
 from vtf.dataset import build, make_scene, render_variant
-from vtf.evaluate import evaluate
+from vtf.evaluate import evaluate, run_one
 from vtf.families import FAMILIES
 from vtf.grading import grade
 from vtf.verify import agrees, verify_image
@@ -146,6 +147,24 @@ class EndToEnd(unittest.TestCase):
             self.assertTrue(all(r["correct"] for r in res if r["mode"] == "image"))
             blind = [r for r in res if r["mode"] == "blind"]
             self.assertLess(sum(r["correct"] for r in blind) / len(blind), 0.5)
+
+    def test_a_smaller_run_keeps_the_replies_of_the_larger_one(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            items, _ = build(d / "ds", 3, 2, 2)
+            evaluate("mock:perfect", items, d / "ds", d / "runs", log=lambda *_: None)
+            path = d / "runs" / "mock_perfect" / "responses.jsonl"
+            full = sorted(path.read_text().splitlines())
+            evaluate("mock:perfect", items[:3], d / "ds", d / "runs", log=lambda *_: None)
+            self.assertEqual(sorted(path.read_text().splitlines()), full)
+
+    def test_a_reply_that_cannot_be_graded_is_a_failed_call_not_a_crash(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            items, _ = build(d / "ds", 1, 1, 2)
+            with mock.patch("vtf.evaluate.ask", return_value="ANSWER: " + "9" * 400):
+                r = run_one("mock:x", items[0], "image", d / "ds")
+            self.assertFalse(r["correct"])
 
 
 if __name__ == "__main__":

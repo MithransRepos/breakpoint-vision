@@ -34,7 +34,10 @@ def run_one(model, item, mode, dataset: Path):
             text, error = "", "empty reply"      # retried on the next run, never graded as a wrong answer
     except Exception as e:  # a failed call is recorded, not silently graded wrong
         text, error = "", str(e)[:300]
-    g = grade(item.answer_type, item.answer, item.tolerance, text)
+    try:
+        g = grade(item.answer_type, item.answer, item.tolerance, text)
+    except (ValueError, OverflowError, RecursionError):   # a freak reply must not end the whole run
+        g, error = grade(item.answer_type, item.answer, item.tolerance, ""), "reply could not be graded"
     return dict(item_id=item.id, sha256=item.sha256, mode=mode, response=text, error=error,
                 latency_s=round(time.time() - t0, 2), **g)
 
@@ -43,11 +46,14 @@ def evaluate(model: str, items, dataset: Path, runs: Path, workers=4, blind=True
     out = runs / slug(model)
     out.mkdir(parents=True, exist_ok=True)
     path = out / "responses.jsonl"
-    done, sha = {}, {it.id: it.sha256 for it in items}
+    done, other, sha = {}, [], {it.id: it.sha256 for it in items}
     (out / "meta.json").write_text(json.dumps(dict(model=model, simulated=model.startswith("mock:")), indent=2))
     if path.exists():
-        for line in open(path):
+        for line in path.read_text().splitlines():
             r = json.loads(line)
+            if r["item_id"] not in sha:        # an item outside this run (e.g. --limit): keep its reply untouched
+                other.append(r)
+                continue
             # a cached reply counts only for the exact image it was given
             if not r.get("error") and r.get("response", "").strip() and sha.get(r["item_id"]) == r.get("sha256"):
                 done[(r["item_id"], r["mode"])] = r
@@ -70,7 +76,7 @@ def evaluate(model: str, items, dataset: Path, runs: Path, workers=4, blind=True
             if n % 100 == 0:
                 log(f"  {n}/{len(todo)}  ({failed} failed so far)")
     with open(path, "w") as f:
-        for r in done.values():
+        for r in [*other, *done.values()]:
             f.write(json.dumps(r) + "\n")
     wanted = {(it.id, m) for it, m in jobs}
     return [r for k, r in done.items() if k in wanted], len(jobs) - len([k for k in done if k in wanted])

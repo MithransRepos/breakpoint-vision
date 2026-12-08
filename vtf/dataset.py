@@ -82,7 +82,7 @@ def make_items(family: str, level: int, master: int, stream: str, index: int, ou
         if variant == "mirror" and not fam.mirror_safe:
             continue
         img, q, style_name = render_variant(family, scene, variant)
-        got = verify_image(family, img, scene["layout"], style_name, mirrored=(variant == "mirror"))
+        got = verify_image(family, img, scene["layout"], style_name)
         ok = agrees(family, got, scene["answer"], scene["layout"])
         checks.append(dict(id=f"{base_id}-{variant}", verified=got, answer=scene["answer"], agree=ok))
         data = png_bytes(flatten(img, STYLES[style_name]))   # verified with tags, shipped without

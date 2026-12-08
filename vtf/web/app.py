@@ -22,15 +22,16 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 import time
+import traceback
 import urllib.parse
 from dataclasses import dataclass
 from functools import lru_cache
 
-from ..adaptive import MARGIN_OVER_CHANCE, MAX_MISSES, THRESHOLD
 from ..families import FAMILIES
 from ..grading import grade
-from ..models import BLIND_PREFIX
+from ..protocol import BLIND_PREFIX, MARGIN_OVER_CHANCE, MAX_MISSES, THRESHOLD
 from ..providers import PROVIDERS, Provider, ReplyFormatError
 from .config import Settings
 from .errors import ApiError
@@ -62,6 +63,7 @@ class App:
     # ------------------------------------------------------------- routing
     def handle(self, method: str, path: str, body: bytes, headers: dict, address: str) -> tuple[int, dict]:
         """Returns (status, JSON-serialisable dict). `headers` has lower-case keys."""
+        route = ""
         try:
             visitor = visitor_key(address)
             self._limiter.check("all", visitor, self._settings.requests_per_visitor_hour)
@@ -75,6 +77,10 @@ class App:
         except ApiError as e:
             return e.status, dict(error=str(e))
         except Exception as e:             # never return a traceback: it could contain request data
+            # Logged for diagnosis: the code locations and the error type only. The error message is
+            # left out because it may quote something the visitor sent.
+            print(f"Unhandled {type(e).__name__} in {method} {route!r}\n" + "".join(traceback.format_tb(e.__traceback__)),
+                  file=sys.stderr, flush=True)
             return 500, dict(error=f"Server error ({type(e).__name__}).")
 
     def _json_body(self, body: bytes, headers: dict) -> dict:
@@ -160,7 +166,7 @@ class App:
                 raise ApiError("Enter the endpoint's base URL, for example https://api.example.com/v1")
             base_url = base_url.strip().rstrip("/")
             check_endpoint(base_url)
-        return ModelChoice(provider, model, key, base_url, s.own_key_max_tokens,
+        return ModelChoice(provider, model, key, base_url, s.reply_max_tokens,
                            untrusted_endpoint=provider.needs_base_url)
 
     def _call(self, choice: ModelChoice, prompt: str, png: bytes | None) -> tuple[str, str | None]:

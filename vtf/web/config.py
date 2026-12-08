@@ -23,7 +23,7 @@ class Settings:
     requests_per_visitor_hour: int = 3000             # every API request, per visitor
     asks_per_visitor_hour: int = 600                  # model calls, per visitor (each can run for seconds)
     untrusted_deadline_seconds: float = 20.0          # time allowed to a visitor-chosen endpoint
-    own_key_max_tokens: int = 16000                   # reply ceiling for providers that require one
+    reply_max_tokens: int = 16000                     # reply ceiling asked of providers that take one
     max_body_bytes: int = 16_384
     max_reply_chars: int = 8000                       # graded and returned; longer replies keep their end
 

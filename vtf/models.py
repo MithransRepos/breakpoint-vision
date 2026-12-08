@@ -24,11 +24,8 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from .providers import ANTHROPIC_DEFAULT_MAX_TOKENS
+from .protocol import BLIND_PREFIX
 from .providers import PROVIDERS as FORMATS
-
-BLIND_PREFIX = "(No image is attached to this question. Give your single best guess anyway.)\n\n"
-MAX_TOKENS = ANTHROPIC_DEFAULT_MAX_TOKENS
 
 
 def load_env(path=".env"):
@@ -76,7 +73,7 @@ def _adapter(name):
     return call
 
 
-PROVIDERS = {name: _adapter(name) for name, p in FORMATS.items() if p.key_env}
+ADAPTERS = {name: _adapter(name) for name, p in FORMATS.items() if p.key_env}
 
 # ---------------------------------------------------------------- mock models
 MOCKS = {  # name: (accuracy at level 1, accuracy lost per level, share of off-format replies)
@@ -141,7 +138,7 @@ def ask(model: str, item, png: bytes | None) -> str:
     blind = png is None
     if provider == "mock":
         return _mock(model_id, item, blind)
-    if provider not in PROVIDERS:
+    if provider not in ADAPTERS:
         raise ValueError(f"unknown provider '{provider}' in '{model}'")
     prompt = (BLIND_PREFIX if blind else "") + item.question
-    return PROVIDERS[provider](model_id, prompt, png)
+    return ADAPTERS[provider](model_id, prompt, png)

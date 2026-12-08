@@ -3,7 +3,8 @@
 Serves public/ and report/ and routes /api/index to the same handler Vercel uses.
 The response headers (including the Content-Security-Policy) are read from
 vercel.json, so a policy violation shows up locally. The server holds no API
-key: paste your own in the page. Optional rate-limit settings are read from .env.
+key and reads no .env file: paste your own key in the page. The optional rate
+limits REQUESTS_PER_HOUR and ASKS_PER_HOUR are read from the environment.
 """
 import json
 import mimetypes
@@ -13,7 +14,6 @@ from http.server import ThreadingHTTPServer
 from pathlib import Path
 
 from api.index import handler
-from vtf.models import load_env
 
 ROOT = Path(__file__).parent
 HEADER_RULES = [(re.compile(rule["source"]), rule["headers"])
@@ -66,7 +66,6 @@ class Dev(handler):
 
 
 if __name__ == "__main__":
-    load_env(ROOT / ".env")
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8000
     Dev.allowed_hosts = (f"localhost:{port}", f"127.0.0.1:{port}")
     print(f"Breakpoint live demo on http://localhost:{port}")

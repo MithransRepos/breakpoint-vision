@@ -1,0 +1,3 @@
+# Everything in requirements.txt (what the live demo needs) plus the charting library for the scorecard.
+-r requirements.txt
+matplotlib==3.11.2

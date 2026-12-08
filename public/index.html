@@ -46,7 +46,7 @@
     </li>
     <li>
       <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="22" fill="none" stroke="#00ffc8" stroke-width="3"/><path d="M22 33 L29 40 L43 25" fill="none" stroke="#00ffc8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <div><b>3. A second program checks it</b><p>An independent checker counts the circles from the pixels alone. If it disagrees with the answer, the image is thrown away.</p></div>
+      <div><b>3. A second program checks it</b><p>A separate checker counts the circles again from the drawn image, without being told the answer. If it disagrees, the image is thrown away. Hidden marks that help it tell circles apart are removed before any model sees the picture.</p></div>
     </li>
     <li>
       <svg viewBox="0 0 64 64" aria-hidden="true"><g fill="#2fd58a"><rect x="8" y="40" width="10" height="14" rx="2"/><rect x="22" y="30" width="10" height="24" rx="2"/></g><g fill="#ff5a45"><rect x="36" y="20" width="10" height="34" rx="2"/><rect x="50" y="10" width="10" height="44" rx="2"/></g></svg>
@@ -61,7 +61,7 @@
   <div class="stats">
     <div class="stat"><b>7 kinds of visual task</b><span>Counting overlapping circles, line crossings and grid sizes; comparing bars; reading gauges; following tangled paths; and spotting a change in a familiar layout.</span></div>
     <div class="stat"><b>280 of 280 faulty images caught</b><span>We broke 280 images on purpose. The checker rejected every one, so an image with a wrong answer cannot slip into the test.</span></div>
-    <div class="stat"><b>55.6%, 82.2% and 96.5% correct</b><span>Three Gemini models, smallest to largest, on the same 810 images. None of them passes level 5 of 12 on overlapping circles.</span></div>
+    <div class="stat"><b>55.6%, 82.2% and 96.5% correct</b><span>Three Gemini models, smallest to largest, on the same 810 images. None of them gets past level 5 of 12 on overlapping circles.</span></div>
     <div class="stat"><b>About 9% without the image</b><span>Asked the same questions with no picture attached, the models score about 9%. The answers cannot be guessed, so a right answer means the model read the image.</span></div>
   </div>
 </section>

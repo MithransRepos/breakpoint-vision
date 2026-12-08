@@ -8,7 +8,7 @@ Statistics used:
   * Per-family accuracy is the mean over all variants, with a 95% interval from
     a bootstrap that resamples whole base scenes (variants of one scene are not
     independent, so they are kept together).
-  * Per-level cells use Wilson 95% intervals.
+  * Per-level points use the same scene bootstrap.
   * "Gain from seeing" = accuracy with the image minus accuracy without it.
   * "Consistent" = share of base scenes where every variant got the same verdict.
 """
@@ -18,7 +18,6 @@ import argparse
 import csv
 import html
 import json
-import math
 import random
 import shutil
 from collections import defaultdict
@@ -32,6 +31,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 from .dataset import load  # noqa: E402
 from .families import FAMILIES  # noqa: E402
 from .grading import grade  # noqa: E402
+from .protocol import never_failed  # noqa: E402
 
 COLOURS = ["#4f8cff", "#ff8a4c", "#2fd58a", "#b38cff", "#ffc043", "#ff6fa3"]
 # The chart is drawn for the scorecard's black page: card-grey panels, white text, soft grid.
@@ -41,16 +41,6 @@ CHART_STYLE = {
     "text.color": "#ffffff", "xtick.color": "#999999", "ytick.color": "#999999", "grid.color": "#ffffff",
     "legend.facecolor": "#1f1f1f", "legend.edgecolor": "#2a2a2a", "legend.labelcolor": "#ffffff",
 }
-
-
-def wilson(k, n, z=1.96):
-    if n == 0:
-        return (0.0, 1.0)
-    p = k / n
-    d = 1 + z * z / n
-    c = (p + z * z / (2 * n)) / d
-    h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
-    return (max(0.0, c - h), min(1.0, c + h))
 
 
 def cluster_ci(groups: dict, reps=1000, seed=0):
@@ -258,7 +248,7 @@ def adaptive_rows(models):
             if r.get("breaking_point") is None:
                 top = "search failed (API errors)"
             else:
-                top = f"level {r['breaking_point']} of {r['max_level']}" + (" (never failed)" if r.get("reached_top") else "")
+                top = f"level {r['breaking_point']} of {r['max_level']}" + ("" if not r.get("reached_top") else " (never failed)" if never_failed(r["trace"]) else " (reached the top)")
             rows.append([m["name"], FAMILIES[r["family"]].title, top,
                          "  ".join(f"L{t['level']}: {t['correct']}/{t['asked']}" for t in r["trace"])])
     return rows

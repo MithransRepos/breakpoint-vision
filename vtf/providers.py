@@ -15,6 +15,7 @@ import re
 from dataclasses import dataclass, field
 
 ANTHROPIC_DEFAULT_MAX_TOKENS = 1024       # the Anthropic API requires a value
+ANTHROPIC_MAX_TOKENS = 8192               # a larger request is refused by models with a lower ceiling
 _GEMINI_MODEL = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,119}")   # goes into the URL path: no slashes
 
 
@@ -96,7 +97,7 @@ class Anthropic(Provider):
             content.insert(0, {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": _b64(png)}})
         return Call("https://api.anthropic.com/v1/messages",
                     {"x-api-key": key, "anthropic-version": "2023-06-01"},
-                    {"model": model, "max_tokens": max_tokens or ANTHROPIC_DEFAULT_MAX_TOKENS,
+                    {"model": model, "max_tokens": min(max_tokens or ANTHROPIC_DEFAULT_MAX_TOKENS, ANTHROPIC_MAX_TOKENS),
                      "messages": [{"role": "user", "content": content}]})
 
     def reply_text(self, response):

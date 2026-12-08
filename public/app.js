@@ -25,6 +25,7 @@
     ladderRunning: false,
     stopAsked: false,
     abort: null,         // cancels the ladder's calls that are still in flight when Stop is pressed
+    imageRequest: 0,     // counts single-test image requests, so a slow old reply cannot replace a newer one
   };
 
   async function api(route, body, signal) {
@@ -34,6 +35,7 @@
     try {
       res = await fetch('/api/index?r=' + route, opt);
     } catch (e) {
+      if (e.name === 'AbortError') throw e;           // Stop was pressed: not a failure
       throw new Error('Could not reach the server. Check your connection and try again.');
     }
     try { data = await res.json(); } catch (e) { data = { error: 'The server took too long or failed (HTTP ' + res.status + ').' }; }
@@ -60,6 +62,8 @@
     if (pick.dataset.provider !== p.name) {           // refill only when the provider changes
       pick.replaceChildren(...p.models.map(id => new Option(id, id)), new Option('Other…', OTHER));
       pick.dataset.provider = p.name;
+      $('.key', slot).value = '';                     // a key for one provider must never reach another
+      $('.base-url', slot).value = '';
     }
     const typed = !p.models.length || pick.value === OTHER;
     $('.f-pick', slot).hidden = !p.models.length;
@@ -107,12 +111,13 @@
 
   async function newImage() {
     showError('#s-error');
-    const btn = $('#s-new');
+    const btn = $('#s-new'), request = ++state.imageRequest;
     btn.disabled = true;
     try {
       const item = await api('item', {
         family: $('#s-family').value, level: +$('#s-level').value, seed: state.seed, index: state.nextIndex++,
       });
+      if (request !== state.imageRequest) return;     // a newer image was asked for while this one was drawn
       state.item = item;
       $('#s-img').src = item.image;
       $('#s-cap').textContent = item.title + ' · level ' + item.level + ' of ' + item.max_level + ' · ' + item.id;
@@ -124,7 +129,10 @@
       $('#s-mut').hidden = true;
       $('#s-mut-check').hidden = true;
       $('#s-results').replaceChildren();
-    } catch (e) { showError('#s-error', e.message); }
+    } catch (e) {
+      if (request !== state.imageRequest) return;
+      showError('#s-error', e.message);
+    }
     $('#s-stage').hidden = false;
     btn.disabled = false;
   }
@@ -197,7 +205,7 @@
     await Promise.all(Array.from({ length: Math.min(width, tasks.length) }, worker));
   }
 
-  // The same rule as level_passed() in vtf/adaptive.py; the numbers come from the server.
+  // The same rule as level_passed() in vtf/protocol.py; the numbers come from the server.
   function levelPassed(correct, asked, chance) {
     const rule = state.meta.rule;
     return asked > 0 && correct / asked >= Math.max(rule.threshold, chance + rule.margin_over_chance);
@@ -216,6 +224,13 @@
   }
 
   function finishChip(chip, r, level, n) {
+    if (r.stopped) {                                  // cancelled by Stop: neither an answer nor a failure
+      chip.className = 'chip';
+      chip.textContent = '–';
+      chip.title = 'Stopped before the model answered.';
+      chip.setAttribute('aria-label', 'Level ' + level + ', image ' + n + ': stopped');
+      return;
+    }
     const what = r.error ? 'call failed' : r.correct ? 'correct' : 'wrong';
     chip.className = 'chip ' + (r.error ? 'err' : r.correct ? 'ok' : 'no');
     chip.textContent = r.error ? '!' : r.correct ? '✓' : '×';
@@ -227,7 +242,7 @@
   async function climb(m, fam, batch, seed, col) {
     const big = $('.big b', col), status = $('.status', col), rows = $('.rows', col);
     const maxMisses = state.meta.rule.stop_after_failed_levels;
-    let passed = 0, misses = 0, topPassed = false;
+    let passed = 0, misses = 0, topPassed = false, failedAny = false;
     for (let level = 1; level <= fam.max_level && misses < maxMisses && !state.stopAsked; level++) {
       status.textContent = 'Testing level ' + level + ' of ' + fam.max_level + '…';
       const row = el('div', 'lv'), chips = el('div', 'chips'), verdict = el('span', 'verdict');
@@ -243,7 +258,7 @@
         try {
           r = await api('ask', { family: fam.name, level, seed, index: level * 1000 + i,
             mode: 'image', with_image: true, ...m.request }, state.abort.signal);
-        } catch (e) { r = { error: e.message, item: null }; }
+        } catch (e) { r = { error: e.message, item: null, stopped: e.name === 'AbortError' }; }
         r.model = m.letter + ' · ' + m.name;
         results[i] = r;
         finishChip(chip, r, level, i + 1);
@@ -262,12 +277,13 @@
       const ok = levelPassed(correct, valid.length, chance);
       verdict.textContent = correct + '/' + valid.length + (ok ? ' pass' : ' fail');
       verdict.classList.add(ok ? 'pass' : 'fail');
-      if (ok) { passed = level; misses = 0; } else misses++;
+      if (ok) { passed = level; misses = 0; } else { misses++; failedAny = true; }
       topPassed = ok && level === fam.max_level;
       big.textContent = passed;
     }
     status.textContent = state.stopAsked ? 'Stopped by you. Highest level passed so far: ' + passed + '.'
-      : topPassed ? 'Passed every level. This model did not break on this task.'
+      : topPassed && !failedAny ? 'Passed every level. This model did not break on this task.'
+      : topPassed ? 'Reached the top: level ' + passed + ' passed, but at least one lower level failed on the way.'
       : passed === 0 ? 'Breaking point found: the model does not pass even level 1 of this task.'
       : 'Breaking point found: the model passes up to level ' + passed + ' and fails beyond it.';
   }

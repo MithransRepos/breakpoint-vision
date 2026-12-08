@@ -16,7 +16,7 @@ import math
 import numpy as np
 
 from .core import STYLES
-from .families import BarChart, GaugeRead, PathTrace
+from .families import GaugeRead, PathTrace
 
 
 def _arr(img):
@@ -167,7 +167,7 @@ def agrees(family: str, verified: str, answer: str, layout: dict) -> bool:
     return verified == answer
 
 
-def verify_image(family: str, img, layout: dict, style_name: str, mirrored: bool = False) -> str:
+def verify_image(family: str, img, layout: dict, style_name: str) -> str:
     # A mirrored image is verified as-is: mirror-safe families have answers that
     # do not depend on left/right.
     return VERIFIERS[family](img, layout, STYLES[style_name])

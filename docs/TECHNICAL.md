@@ -37,7 +37,7 @@ The image family is synthetic technical graphics: the kind of picture where ther
 
 **Measure guessing.** Every base item is also asked with no image attached. The report shows accuracy with the image, without it, and the difference.
 
-**Report uncertainty.** Per-family accuracy carries a 95% interval from a bootstrap that resamples whole base scenes, because variants of one scene are not independent. Per-level points use Wilson intervals. The chance line on each chart is the per-item chance rate averaged over that level.
+**Report uncertainty.** Per-family accuracy carries a 95% interval from a bootstrap that resamples whole base scenes, because variants of one scene are not independent. Per-level points use the same bootstrap. The chance line on each chart is the per-item chance rate averaged over that level.
 
 ## Task variation strategy
 
