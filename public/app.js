@@ -131,10 +131,23 @@
     $('#s-img').src = item.image;
     $('#s-cap').textContent = item.title + ' · level ' + item.level + ' of ' + item.max_level + ' · ' + item.id;
     $('#s-question').textContent = item.question;
-    $('#s-check').replaceChildren(el('b', '', item.checker.agrees ? 'Verified. ' : 'Not verified. '),
-      'The generator fixed the answer as ' + item.answer + ' before drawing. The independent checker read ' +
-      item.checker.read + ' from the pixels.' +
-      (item.rejected.length ? ' ' + item.rejected.length + ' earlier candidate(s) were discarded as ambiguous.' : ''));
+    $('#s-check').replaceChildren(
+      verdictHead(item.checker.agrees ? 'Verified' : 'Not verified', [['Correct answer', item.answer]]),
+      el('p', '', 'The generator fixed this answer before drawing anything. The independent checker then read ' +
+        item.checker.read + ' from the pixels' + (item.checker.agrees ? ', so the two agree.' : ', so the two disagree.') +
+        (item.rejected.length ? ' ' + item.rejected.length + ' earlier candidate(s) were discarded as ambiguous.' : '')));
+  }
+
+  // The top line of a checker box: the verdict on the left, the numbers that matter in large type on the right.
+  function verdictHead(verdict, values) {
+    const head = el('div', 'check-head');
+    head.append(el('b', '', verdict));
+    for (const [label, value] of values) {
+      const v = el('span', 'value');
+      v.append(el('span', '', label), el('strong', '', value));
+      head.append(v);
+    }
+    return head;
   }
 
   // While an image is being drawn the old one is dimmed under a spinner and cannot be acted on.
@@ -189,9 +202,10 @@
       if (!current()) return;                         // a new image was asked for while this one was being corrupted
       $('#s-mut-img').src = m.image;
       $('#s-mut-cap').textContent = 'Corrupted on purpose: ' + m.what;
-      check.replaceChildren(el('b', '', m.caught ? 'Caught. ' : 'Missed. '),
-        'The label still says ' + m.label + ', but the checker read ' + m.checker_read + ' from the corrupted image' +
-        (m.caught ? ', so this image would be thrown away.' : '.'));
+      check.replaceChildren(
+        verdictHead(m.caught ? 'Caught' : 'Missed', [['Label says', m.label], ['Checker read', m.checker_read]]),
+        el('p', '', m.caught ? 'The label no longer matches the corrupted picture, so this image would be thrown away.'
+          : 'The checker did not notice the change in the corrupted picture.'));
     } catch (e) {
       if (current()) { showError('#s-error', e.message); $('#s-mut').hidden = true; check.hidden = true; }
     } finally {

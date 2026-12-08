@@ -193,3 +193,11 @@ footer { max-width: 1120px; margin: 0 auto; padding: 24px 24px 56px; color: var(
 .takeaway { margin-top: 10px; padding: 10px 12px; border-radius: var(--r-sm); font-size: 13px; font-weight: 500; border: 1px solid var(--border); }
 .takeaway.ok { border-color: var(--green); background: rgba(47, 213, 138, .1); }
 .takeaway.no { border-color: var(--red); background: var(--red-soft); }
+
+/* ---- checker boxes: verdict on the left, the answer in large type on the right ---- */
+.check-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 18px; margin-bottom: 8px; }
+.check-head > b { font-size: 16px; margin-right: auto; }
+.check-head .value { display: flex; align-items: baseline; gap: 8px; }
+.check-head .value span { font-size: 11px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; color: var(--muted); }
+.check-head .value strong { font-size: 30px; line-height: 1; font-weight: 800; color: var(--text); overflow-wrap: anywhere; }
+.check p { font-size: 13px; color: #cfcfcf; }
