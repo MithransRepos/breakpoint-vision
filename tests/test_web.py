@@ -296,6 +296,18 @@ class UsageEvents(unittest.TestCase):
         self.assertEqual(transport.calls[2][0].body["properties"]["referrer"], "docs.google.com")
         self.assertEqual(transport.calls[1][0].body["properties"]["model"], "gemini-3.8-flash")
 
+    def test_any_event_may_carry_the_two_common_labels(self):
+        transport = FakeTransport({"status": 1})
+        app, _ = make_app(transport, analytics_key=self.KEY)
+        self.assertEqual(post(app, "step", self.event("try_clicked", owner=True, source="devpost"))[0], 200)
+        properties = transport.calls[0][0].body["properties"]
+        self.assertEqual((properties["owner"], properties["source"]), (True, "devpost"))
+        for bad in (self.event("try_clicked", owner=False), self.event("try_clicked", owner="yes"),
+                    self.event("try_clicked", source="Dev Post"), self.event("try_clicked", source="x" * 25),
+                    self.event("try_clicked", source="https://evil.example")):
+            self.assertEqual(post(app, "step", bad)[0], 400, bad)
+        self.assertEqual(len(transport.calls), 1)
+
     def test_anything_outside_the_event_table_is_refused(self):
         transport = FakeTransport({})
         app, _ = make_app(transport, analytics_key=self.KEY)

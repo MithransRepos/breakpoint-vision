@@ -30,6 +30,7 @@ CITY = re.compile(r"[\w .'-]{1,60}")
 HOST = re.compile(r"[a-z0-9.-]{1,100}")
 OUTCOMES = ("correct", "wrong", "failed", "finished", "top", "stopped")
 LINKS = ("scorecard", "github", "how")
+SOURCE = re.compile(r"[a-z0-9_-]{1,24}")
 
 # event name -> the properties it may carry, each with the check its value must pass
 _bool = lambda v: isinstance(v, bool)                                     # noqa: E731
@@ -53,6 +54,8 @@ EVENTS: dict[str, dict] = {
     "replay_started": dict(family=_family),
     "link_clicked": dict(target=lambda v: v in LINKS),
 }
+# two short labels any event may carry
+TAGS: dict = dict(owner=lambda v: v is True, source=lambda v: isinstance(v, str) and bool(SOURCE.fullmatch(v)))
 
 
 class Analytics:
@@ -70,7 +73,7 @@ class Analytics:
             raise ApiError("Unknown event.")
         if not isinstance(session, str) or not SESSION.fullmatch(session):
             raise ApiError("Bad session id.")
-        allowed = EVENTS[name]
+        allowed = {**EVENTS[name], **TAGS}
         if not isinstance(props, dict) or any(k not in allowed or not allowed[k](v) for k, v in props.items()):
             raise ApiError("Bad event properties.")
         if not self.enabled:
