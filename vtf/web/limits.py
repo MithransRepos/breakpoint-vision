@@ -1,7 +1,7 @@
 """Sliding-window rate limiter, held in memory.
 
 Serverless instances do not share memory, so this is a brake on overuse, not a
-hard quota. The hard ceiling on spend is the quota set on the operator's key.
+hard quota. The server holds no API key, so there is no spend of its own to cap.
 """
 from __future__ import annotations
 
@@ -35,7 +35,6 @@ class RateLimiter:
         self._max_keys = max_keys
         self._lock = threading.Lock()
         self._visitors: OrderedDict[tuple, deque] = OrderedDict()
-        self._totals: dict[str, deque] = {}           # all-visitor counters: few, and never evicted
 
     def check(self, bucket: str, who: str, limit: int) -> None:
         """Count one use, or raise ApiError(429) when `who` has used up `limit` this hour."""
@@ -47,15 +46,10 @@ class RateLimiter:
             while len(self._visitors) > self._max_keys:   # forget the least recently seen, never everyone at once
                 self._visitors.popitem(last=False)
 
-    def check_total(self, bucket: str, limit: int) -> None:
-        """The same, for all visitors together. These counters cannot be pushed out by a flood of visitors."""
-        with self._lock:
-            self._count(self._totals.setdefault(bucket, deque()), limit)
-
     def _count(self, hits: deque, limit: int) -> None:
         now = self._clock()
         while hits and hits[0] <= now - WINDOW_SECONDS:
             hits.popleft()
         if len(hits) >= limit:
-            raise ApiError("Rate limit reached for this hour. Use your own API key or try again later.", 429)
+            raise ApiError("Rate limit reached for this hour. Try again later.", 429)
         hits.append(now)

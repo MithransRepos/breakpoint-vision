@@ -2,8 +2,8 @@
 
 Serves public/ and report/ and routes /api/index to the same handler Vercel uses.
 The response headers (including the Content-Security-Policy) are read from
-vercel.json, so a policy violation shows up locally. GEMINI_API_KEY and the
-other settings are read from .env.
+vercel.json, so a policy violation shows up locally. The server holds no API
+key: paste your own in the page. Optional rate-limit settings are read from .env.
 """
 import json
 import mimetypes

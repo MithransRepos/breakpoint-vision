@@ -169,8 +169,8 @@ How it is built:
 Security:
 
 - A visitor's key is held in the browser tab's memory, sent over HTTPS for one call, and never stored, logged or echoed; it is removed from any error text.
-- The demo's own key works only with an allow-list of Gemini models, only against Google's host, with a reply-size ceiling and per-visitor and global hourly limits.
+- The server holds no API key of its own. Every model call uses the key the visitor typed, so there is no shared key to steal or run up, and generating and checking images needs no key at all. Per-visitor hourly limits apply to every request.
 - Custom endpoints must be public HTTPS on port 443. The server connects to the address it checked, verifies the certificate, follows no redirects, and enforces a 20-second deadline.
 - A strict Content-Security-Policy, refusal of cross-site requests, and validation of every input field.
 
-Known limits of the demo: rate limits are held in memory per server instance, so they slow abuse rather than cap it (the cap is the quota on the key); visitors are identified by the address Vercel reports; a custom endpoint lets the server send one constrained POST to a public HTTPS host of the visitor's choice; a live run with 4 images per level is a coarser estimate than the scorecard's 8.
+Known limits of the demo: rate limits are held in memory per server instance, so they slow abuse rather than cap it; visitors are identified by the address Vercel reports; a custom endpoint lets the server send one constrained POST to a public HTTPS host of the visitor's choice; a live run with 4 images per level is a coarser estimate than the scorecard's 8.

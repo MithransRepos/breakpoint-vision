@@ -28,7 +28,7 @@
   <h1>Find where a model's vision <span class="accent">breaks</span>.</h1>
   <p class="lede">People already ask AI models to read gauges, charts and diagrams. Breakpoint shows how hard a picture can get before a model stops reading it correctly, and gives that point a number: its <b>breaking point</b>.</p>
   <div class="hero-actions">
-    <button class="btn primary" id="try">Try it in one click</button>
+    <button class="btn primary" id="try">Try it in one click, no key needed</button>
     <a class="btn link" href="#how">How it works</a>
   </div>
 </section>
@@ -68,7 +68,7 @@
 
 <section class="card" id="models">
   <div class="head"><span class="step">1</span><h2>Choose the models</h2></div>
-  <p class="sub">Pick the AI model to test. The default needs no setup. To test another model, choose its provider and paste your own API key. Tick Compare to run two models side by side on identical images.</p>
+  <p class="sub">Pick the AI model to test and paste your own API key for it. Generating and checking images needs no key; only asking a model does. A Gemini key is free from <a href="https://aistudio.google.com/apikey" rel="noopener noreferrer" target="_blank">Google AI Studio</a>. Tick Compare to run two models side by side on identical images.</p>
   <div class="slots">
     <div class="slot" data-slot="0">
       <div class="slot-title"><span class="tag">A</span>Model A</div>
@@ -91,7 +91,7 @@
       <p class="slot-note" role="status"></p>
     </div>
   </div>
-  <p class="secure"><span class="lock" aria-hidden="true"></span>A key you enter stays in this tab's memory. It is sent over HTTPS with each question, used for that one call, and never stored or logged. It is gone when you close the tab.</p>
+  <p class="secure"><span class="lock" aria-hidden="true"></span>This site has no API key of its own, so nothing here runs on anyone else's account. A key you enter stays in this tab's memory. It is sent over HTTPS with each question, used for that one call, and never stored or logged. It is gone when you close the tab.</p>
 </section>
 
 <section class="card" id="single">
@@ -117,7 +117,7 @@
         <button class="btn primary" id="s-ask">Ask the model</button>
         <button class="btn" id="s-corrupt">Corrupt the image</button>
       </div>
-      <p class="hint"><b>Ask the model</b> sends the question twice: once with the image, and once with no image as a control. If the model scores the same without the picture, it was guessing. <b>Corrupt the image</b> imitates a bug in our generator, to show the checker would catch it.</p>
+      <p class="hint"><b>Ask the model</b> needs your API key in step 1. It sends the question twice: once with the image, and once with no image as a control. If the model scores the same without the picture, it was guessing. <b>Corrupt the image</b> imitates a bug in our generator, to show the checker would catch it.</p>
       <p class="error" id="s-error" role="alert" hidden></p>
       <div class="results" id="s-results" aria-live="polite"></div>
     </div>

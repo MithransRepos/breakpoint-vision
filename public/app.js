@@ -1,7 +1,8 @@
 'use strict';
-// Breakpoint live demo. No third-party code runs on this page. API keys typed here are
-// kept only in the input fields (never localStorage, cookies or the URL) and are sent
-// to this site's own API over HTTPS with the one request that needs them.
+// Breakpoint live demo. No third-party code runs on this page. The server holds no API key:
+// every model call uses a key typed here. Keys are kept only in the input fields (never
+// localStorage, cookies or the URL) and are sent to this site's own API over HTTPS with
+// the one request that needs them.
 (() => {
   const $ = (sel, root = document) => root.querySelector(sel);
   const el = (tag, cls, text) => {
@@ -57,15 +58,13 @@
     const p = provider($('.provider', slot).value);
     const pick = $('.model-pick', slot);
     if (pick.dataset.provider !== p.name) {           // refill only when the provider changes
-      pick.replaceChildren(...p.models.map(id => new Option(id, id)));
-      if (p.allow_other) pick.append(new Option('Other…', OTHER));
+      pick.replaceChildren(...p.models.map(id => new Option(id, id)), new Option('Other…', OTHER));
       pick.dataset.provider = p.name;
     }
-    const typed = p.allow_other && (!p.models.length || pick.value === OTHER);
+    const typed = !p.models.length || pick.value === OTHER;
     $('.f-pick', slot).hidden = !p.models.length;
     $('.f-id', slot).hidden = !typed;
     $('.f-url', slot).hidden = !p.needs_base_url;
-    $('.f-key', slot).hidden = !p.needs_key;
     $('.model-id', slot).placeholder = p.placeholder;
     $('.slot-note', slot).textContent = p.note + (typed && p.models.length ? OTHER_NOTE : '');
   }
@@ -78,11 +77,10 @@
       const id = $('.f-id', slot).hidden ? $('.model-pick', slot).value : $('.model-id', slot).value.trim();
       const key = $('.key', slot).value.trim(), baseUrl = $('.base-url', slot).value.trim();
       if (!id) throw new Error('Model ' + letter + ': enter a model id.');
-      if (p.needs_key && !key) throw new Error('Model ' + letter + ': enter your API key.');
+      if (!key) throw new Error('Model ' + letter + ': paste your ' + p.label + ' API key in step 1 to ask a model.');
       if (p.needs_base_url && !baseUrl) throw new Error('Model ' + letter + ': enter the base URL.');
-      const request = { model: { provider: p.name, id } };
+      const request = { model: { provider: p.name, id }, key };
       if (p.needs_base_url) request.model.base_url = baseUrl;
-      if (p.needs_key) request.key = key;
       out.push({ letter, name: id, request });
     });
     return out;
@@ -92,6 +90,8 @@
     try { return readModels(); } catch (e) {
       showError(errorBox, e.message);
       $('#models').scrollIntoView();
+      const empty = [...document.querySelectorAll('.slot:not(.off) .key')].find(k => !k.value.trim());
+      if (empty) empty.focus({ preventScroll: true });
       return null;
     }
   }
@@ -333,10 +333,10 @@
     lvl.addEventListener('input', syncLevel);
     lvl.addEventListener('change', newImage);
     $('#s-new').addEventListener('click', newImage);
-    $('#try').addEventListener('click', async () => {     // one click: a fresh image, then the model's answer
+    $('#try').addEventListener('click', async () => {     // one click: a fresh image and the checker at work
       $('#single').scrollIntoView();
       await newImage();
-      await askModels();
+      await corrupt();
     });
     $('#s-ask').addEventListener('click', askModels);
     $('#s-corrupt').addEventListener('click', corrupt);

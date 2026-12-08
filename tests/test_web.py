@@ -20,7 +20,6 @@ from vtf.web.limits import RateLimiter, visitor_key
 from vtf.web.transport import HttpsTransport, check_endpoint, is_public, resolve_public, scrub
 
 SECRET = "sk-visitor-secret-0123456789"
-OPERATOR_KEY = "operator-key-abcdefgh"
 ITEM = dict(family="bar_chart", level=2, seed=7, index=0)
 HEADERS = {"host": "demo.example", "content-type": "application/json", "origin": "https://demo.example"}
 
@@ -49,17 +48,13 @@ def openai_reply(content):
 
 def make_app(transport=None, **settings):
     clock = [1000.0]
-    app = App(Settings(hosted_key=OPERATOR_KEY, **settings), transport or FakeTransport(gemini_reply("ANSWER: A")),
+    app = App(Settings(**settings), transport or FakeTransport(gemini_reply("ANSWER: A")),
               RateLimiter(clock=lambda: clock[0]))
     return app, clock
 
 
 def post(app, route, data, headers=HEADERS, address="203.0.113.5"):
     return app.handle("POST", "/api/index?r=" + route, json.dumps(data).encode(), headers, address)
-
-
-def hosted(model="gemini-3.8-flash"):
-    return dict(ITEM, model=dict(provider="hosted", id=model))
 
 
 def own(provider="openai", model="some-model", **extra):
@@ -76,15 +71,8 @@ class Routing(unittest.TestCase):
             self.assertEqual(len(fam["levels"]), fam["max_level"])
             self.assertTrue(all(isinstance(note, str) and note.endswith(".") for note in fam["levels"]))
         names = [p["name"] for p in meta["providers"]]
-        self.assertEqual(names, ["hosted", *PROVIDERS])
+        self.assertEqual(names, list(PROVIDERS))       # the server offers no key of its own
         self.assertEqual(meta["rule"], dict(threshold=0.6, margin_over_chance=0.25, stop_after_failed_levels=2))
-        self.assertNotIn(OPERATOR_KEY, json.dumps(meta))
-
-    def test_hosted_option_is_hidden_without_an_operator_key(self):
-        app = App(Settings(), FakeTransport(), RateLimiter())
-        names = [p["name"] for p in app.meta()["providers"]]
-        self.assertNotIn("hosted", names)
-        self.assertEqual(post(app, "ask", hosted())[0], 503)
 
     def test_unknown_route_and_method(self):
         app, _ = make_app()
@@ -140,37 +128,20 @@ class Items(unittest.TestCase):
 
 
 class Asking(unittest.TestCase):
-    def test_operator_key_goes_only_to_google_with_an_allow_listed_model_and_a_token_ceiling(self):
+    def test_no_model_call_is_made_without_the_visitors_own_key(self):
         transport = FakeTransport(gemini_reply("ANSWER: Z"))
         app, _ = make_app(transport)
-        status, out = post(app, "ask", hosted())
-        self.assertEqual(status, 200)
+        for name in ("hosted", *PROVIDERS):                # "hosted" was the old server-key option
+            data = dict(ITEM, model=dict(provider=name, id="model-1", base_url="https://api.example.com/v1"))
+            self.assertEqual(post(app, "ask", data)[0], 400, name)
+        self.assertEqual(transport.calls, [])
+        with mock.patch.dict("os.environ", {"GEMINI_API_KEY": "server-side-key-123456"}):
+            app = App(Settings.from_env(), transport, RateLimiter())
+            self.assertEqual(post(app, "ask", dict(ITEM, model=dict(provider="gemini", id="model-1")))[0], 400)
+            self.assertEqual(post(app, "ask", own("gemini", "model-1"))[0], 200)
         call, secret, _ = transport.calls[0]
-        self.assertTrue(call.url.startswith("https://generativelanguage.googleapis.com/"))
-        self.assertEqual(call.headers["x-goog-api-key"], OPERATOR_KEY)
-        self.assertEqual(call.body["generationConfig"]["maxOutputTokens"], 8192)
-        self.assertEqual(secret, OPERATOR_KEY)
-        self.assertNotIn(OPERATOR_KEY, json.dumps(out))
-        self.assertEqual(post(app, "ask", hosted("gemini-not-listed"))[0], 400)
-        self.assertEqual(len(transport.calls), 1)
-
-    def test_hosted_request_cannot_redirect_the_operator_key(self):
-        transport = FakeTransport(gemini_reply("ANSWER: Z"))
-        app, _ = make_app(transport)
-        data = hosted()
-        data["key"] = SECRET
-        data["model"]["base_url"] = "https://attacker.example/v1"
-        self.assertEqual(post(app, "ask", data)[0], 200)
-        call, secret, _ = transport.calls[0]
-        self.assertTrue(call.url.startswith("https://generativelanguage.googleapis.com/"))
-        self.assertEqual(secret, OPERATOR_KEY)
-        self.assertNotIn(SECRET, json.dumps(call.headers) + json.dumps(call.body))
-
-    def test_operator_provider_errors_are_not_shown_to_visitors(self):
-        app, _ = make_app(FakeTransport(error=ApiError("The provider answered HTTP 429: quota for project-123 exceeded", 502)))
-        _, out = post(app, "ask", hosted())
-        self.assertIn("HTTP 429", out["error"])
-        self.assertNotIn("project-123", out["error"])
+        self.assertEqual((call.headers["x-goog-api-key"], secret), (SECRET, SECRET))
+        self.assertNotIn("server-side-key", json.dumps(call.headers) + json.dumps(call.body) + call.url)
 
     def test_the_answer_never_reaches_the_model_and_the_image_only_when_asked(self):
         transport = FakeTransport(openai_reply("ANSWER: A"))
@@ -260,31 +231,13 @@ class Asking(unittest.TestCase):
 
 
 class Limits(unittest.TestCase):
-    def test_per_visitor_limit_on_the_operator_key_and_window_reset(self):
-        app, clock = make_app(hosted_per_visitor_hour=2)
-        self.assertEqual([post(app, "ask", hosted())[0] for _ in range(3)], [200, 200, 429])
-        self.assertEqual(post(app, "ask", hosted(), address="203.0.113.6")[0], 200)
-        self.assertEqual(post(app, "ask", own())[0], 200)          # own key is not charged to the hosted budget
-        clock[0] += 3601
-        self.assertEqual(post(app, "ask", hosted())[0], 200)
-
-    def test_global_limit_on_the_operator_key(self):
-        app, _ = make_app(hosted_global_hour=2)
-        codes = [post(app, "ask", hosted(), address=f"203.0.113.{i}")[0] for i in range(3)]
-        self.assertEqual(codes, [200, 200, 429])
-
-    def test_global_counter_survives_a_flood_of_visitors(self):
-        limiter = RateLimiter(clock=lambda: 0.0, max_keys=5)
-        limiter.check_total("hosted", 1)
-        for i in range(50):
-            limiter.check("all", f"visitor-{i}", 10)
-        with self.assertRaises(ApiError):
-            limiter.check_total("hosted", 1)
-
     def test_every_model_call_counts_against_the_per_visitor_ask_limit(self):
-        app, _ = make_app(asks_per_visitor_hour=2)
+        app, clock = make_app(asks_per_visitor_hour=2)
         self.assertEqual([post(app, "ask", own())[0] for _ in range(3)], [200, 200, 429])
         self.assertEqual(post(app, "item", ITEM)[0], 200)
+        self.assertEqual(post(app, "ask", own(), address="203.0.113.6")[0], 200)
+        clock[0] += 3601
+        self.assertEqual(post(app, "ask", own())[0], 200)
 
     def test_limiter_is_safe_under_concurrent_use(self):
         limiter, errors = RateLimiter(max_keys=3), []
@@ -300,10 +253,10 @@ class Limits(unittest.TestCase):
         [t.join() for t in threads]
         self.assertEqual(errors, [])
 
-    def test_a_refused_request_does_not_use_up_the_hosted_budget(self):
-        app, _ = make_app(hosted_per_visitor_hour=1)
-        self.assertEqual(post(app, "ask", hosted("gemini-not-listed"))[0], 400)
-        self.assertEqual(post(app, "ask", hosted())[0], 200)
+    def test_a_refused_request_does_not_use_up_the_ask_budget(self):
+        app, _ = make_app(asks_per_visitor_hour=1)
+        self.assertEqual(post(app, "ask", own("gemini", "a/b"))[0], 400)
+        self.assertEqual(post(app, "ask", own())[0], 200)
 
     def test_ipv6_visitors_are_counted_per_64_and_old_keys_are_evicted_one_at_a_time(self):
         self.assertEqual(visitor_key("2001:db8:1:2::1"), visitor_key("2001:db8:1:2:ffff::9"))
@@ -321,8 +274,8 @@ class Limits(unittest.TestCase):
             limiter.check("b", "heavy", 1)
 
     def test_settings_survive_bad_environment_values(self):
-        s = Settings.from_env({"HOSTED_PER_HOUR": "lots", "HOSTED_MODELS": "ok-model, bad/model,,", "GEMINI_API_KEY": " k "})
-        self.assertEqual((s.hosted_per_visitor_hour, s.hosted_models, s.hosted_key), (600, ("ok-model",), "k"))
+        s = Settings.from_env({"REQUESTS_PER_HOUR": "lots", "ASKS_PER_HOUR": "7"})
+        self.assertEqual((s.requests_per_visitor_hour, s.asks_per_visitor_hour), (3000, 7))
 
 
 class Transport(unittest.TestCase):
