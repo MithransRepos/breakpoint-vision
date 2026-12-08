@@ -109,7 +109,9 @@ class App:
                 note="No key needed. Runs on the demo key, with an hourly limit per visitor.",
                 needs_base_url=False, models=list(s.hosted_models), allow_other=False))
         return dict(
-            families=[dict(name=f.name, title=f.title, max_level=f.max_level) for f in FAMILIES.values()],
+            families=[dict(name=f.name, title=f.title, max_level=f.max_level,
+                           levels=[f.level_note(level) for level in range(1, f.max_level + 1)])
+                      for f in FAMILIES.values()],
             providers=providers,
             rule=dict(threshold=THRESHOLD, margin_over_chance=MARGIN_OVER_CHANCE, stop_after_failed_levels=MAX_MISSES))
 

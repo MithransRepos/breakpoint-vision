@@ -26,18 +26,49 @@
 <section class="hero">
   <p class="caption">Vision stress test for AI models</p>
   <h1>Find where a model's vision <span class="accent">breaks</span>.</h1>
-  <p class="lede">Breakpoint draws a fresh puzzle image, proves the answer from the pixels with an independent checker, then asks a model to read it. Raise the difficulty until the model stops seeing.</p>
+  <p class="lede">People already ask AI models to read gauges, charts and diagrams. Breakpoint shows how hard a picture can get before a model stops reading it correctly, and gives that point a number: its <b>breaking point</b>.</p>
+  <div class="hero-actions">
+    <button class="btn primary" id="try">Try it in one click</button>
+    <a class="btn link" href="#how">How it works</a>
+  </div>
+</section>
+
+<section class="plain" id="how" aria-labelledby="how-h">
+  <h2 id="how-h">How it works</h2>
+  <ol class="steps">
+    <li>
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="14" width="48" height="36" rx="4" fill="none" stroke="#00ffc8" stroke-width="3"/><text x="32" y="40" text-anchor="middle" font-size="20" font-weight="700" fill="#00ffc8" font-family="Sora, sans-serif">7</text></svg>
+      <div><b>1. The answer comes first</b><p>A program picks the answer, say 7 circles, before anything is drawn. Nobody labels images by hand.</p></div>
+    </li>
+    <li>
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="8" width="48" height="48" rx="4" fill="#fff"/><g fill="none" stroke="#141828" stroke-width="2"><circle cx="26" cy="28" r="10"/><circle cx="36" cy="30" r="10"/><circle cx="30" cy="38" r="10"/></g></svg>
+      <div><b>2. The image is drawn to match</b><p>A fresh picture is generated every time, so a model cannot have seen it before.</p></div>
+    </li>
+    <li>
+      <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="22" fill="none" stroke="#00ffc8" stroke-width="3"/><path d="M22 33 L29 40 L43 25" fill="none" stroke="#00ffc8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div><b>3. A second program checks it</b><p>An independent checker counts the circles from the pixels alone. If it disagrees with the answer, the image is thrown away.</p></div>
+    </li>
+    <li>
+      <svg viewBox="0 0 64 64" aria-hidden="true"><g fill="#2fd58a"><rect x="8" y="40" width="10" height="14" rx="2"/><rect x="22" y="30" width="10" height="24" rx="2"/></g><g fill="#ff5a45"><rect x="36" y="20" width="10" height="34" rx="2"/><rect x="50" y="10" width="10" height="44" rx="2"/></g></svg>
+      <div><b>4. The model climbs the ladder</b><p>The model answers harder and harder images. The last level it passes is its breaking point for that task.</p></div>
+    </li>
+  </ol>
+</section>
+
+<section class="plain" aria-labelledby="found-h">
+  <h2 id="found-h">What we found on 810 images</h2>
+  <p class="sub">Results from the full study of three Gemini models. <a href="/report/index.html">Read the full scorecard</a>.</p>
   <div class="stats">
-    <div class="stat"><b>7</b><span>task families</span></div>
-    <div class="stat"><b>280 / 280</b><span>corrupted images caught by the checker</span></div>
-    <div class="stat"><b>55.6% → 96.5%</b><span>three Gemini models on 810 verified images</span></div>
-    <div class="stat"><b>~9%</b><span>correct with no image attached</span></div>
+    <div class="stat"><b>7 kinds of visual task</b><span>Counting overlapping circles, line crossings and grid sizes; comparing bars; reading gauges; following tangled paths; and spotting a change in a familiar layout.</span></div>
+    <div class="stat"><b>280 of 280 faulty images caught</b><span>We broke 280 images on purpose. The checker rejected every one, so an image with a wrong answer cannot slip into the test.</span></div>
+    <div class="stat"><b>55.6%, 82.2% and 96.5% correct</b><span>Three Gemini models, smallest to largest, on the same 810 images. None of them passes level 5 of 12 on overlapping circles.</span></div>
+    <div class="stat"><b>About 9% without the image</b><span>Asked the same questions with no picture attached, the models score about 9%. The answers cannot be guessed, so a right answer means the model read the image.</span></div>
   </div>
 </section>
 
 <section class="card" id="models">
   <div class="head"><span class="step">1</span><h2>Choose the models</h2></div>
-  <p class="sub">Test one model, or two side by side on identical images.</p>
+  <p class="sub">Pick the AI model to test. The default needs no setup. To test another model, choose its provider and paste your own API key. Tick Compare to run two models side by side on identical images.</p>
   <div class="slots">
     <div class="slot" data-slot="0">
       <div class="slot-title"><span class="tag">A</span>Model A</div>
@@ -65,12 +96,13 @@
 
 <section class="card" id="single">
   <div class="head"><span class="step">2</span><h2>Test one image</h2></div>
-  <p class="sub">Every image is new. The answer is fixed before drawing, then read back from the pixels by a separate program.</p>
+  <p class="sub">Generate one image and see everything that happens to it: the checker verifying the answer, and the model answering the question with and without the picture.</p>
   <div class="controls">
     <label>Task<select id="s-family"></select></label>
     <label class="grow">Difficulty <output id="s-level-out" for="s-level">3</output><input id="s-level" type="range" min="1" max="12" value="3" step="1"></label>
     <button class="btn primary" id="s-new">New image</button>
   </div>
+  <p class="hint" id="s-level-note" role="status"></p>
   <div class="stage" id="s-stage" hidden>
     <div class="frames">
       <figure><img id="s-img" alt="Generated puzzle image"><figcaption id="s-cap"></figcaption></figure>
@@ -85,6 +117,7 @@
         <button class="btn primary" id="s-ask">Ask the model</button>
         <button class="btn" id="s-corrupt">Corrupt the image</button>
       </div>
+      <p class="hint"><b>Ask the model</b> sends the question twice: once with the image, and once with no image as a control. If the model scores the same without the picture, it was guessing. <b>Corrupt the image</b> imitates a bug in our generator, to show the checker would catch it.</p>
       <p class="error" id="s-error" role="alert" hidden></p>
       <div class="results" id="s-results" aria-live="polite"></div>
     </div>
@@ -93,7 +126,7 @@
 
 <section class="card" id="ladder">
   <div class="head"><span class="step">3</span><h2>Find the breaking point</h2></div>
-  <p class="sub">Climbs the difficulty ladder with fresh images. A level is passed at 60% correct and at least 25 points above chance. The run stops after two failed levels in a row.</p>
+  <p class="sub">The breaking point is the hardest level a model still passes. The page shows the model new images level by level, starting easy. A level is passed when the model gets at least 60% right, and at least 25 points more than random guessing would. The run stops after two failed levels in a row.</p>
   <div class="controls">
     <label>Task<select id="l-family"></select></label>
     <label>Images per level<select id="l-batch"><option value="4">4 (quick)</option><option value="8">8 (as in the scorecard)</option></select></label>
@@ -101,6 +134,12 @@
     <button class="btn" id="l-stop" hidden>Stop</button>
   </div>
   <p class="hint" id="l-hint"></p>
+  <ul class="legend" aria-label="What the squares mean">
+    <li><span class="chip ok" aria-hidden="true">✓</span>correct</li>
+    <li><span class="chip no" aria-hidden="true">×</span>wrong</li>
+    <li><span class="chip err" aria-hidden="true">!</span>call failed, not counted</li>
+    <li>Each square is one image. Select a square to see the image and the model's full reply.</li>
+  </ul>
   <p class="error" id="l-error" role="alert" hidden></p>
   <div class="ladders" id="l-cols"></div>
   <div class="detail" id="l-detail" aria-live="polite" hidden>

@@ -54,6 +54,9 @@ class CircleCount:
         "Count the circles drawn in the picture. What is the total?",
     )
 
+    def level_note(self, level):
+        return f"{2 * level + 1} to {2 * level + 3} overlapping circles, drawn smaller and closer together as the level rises."
+
     def build(self, rng, level):
         lo, hi = 2 * level + 1, 2 * level + 3
         n = rng.randint(lo, hi)                      # answer chosen first, uniformly
@@ -100,6 +103,9 @@ class LineIntersections:
         "Count the points where the two coloured lines intersect.",
     )
 
+    def level_note(self, level):
+        return f"Two zigzag lines of {2 * level + 1} segments each, crossing anywhere from 0 to {2 * level + 1} times."
+
     def build(self, rng, level):
         k = 2 * level + 1                            # segments per line
         t = rng.randint(0, k)                        # answer chosen first, uniformly
@@ -142,6 +148,10 @@ class GridDims:
         "Count the rows and the columns of cells in the grid shown.",
     )
 
+    def level_note(self, level):
+        lo, hi = 2 * level + 1, 2 * level + 3
+        return f"A grid with {lo} to {hi} rows and {lo} to {hi} columns."
+
     def build(self, rng, level):
         lo, hi = 2 * level + 1, 2 * level + 3
         rows, cols = rng.randint(lo, hi), rng.randint(lo, hi)
@@ -179,6 +189,12 @@ class BarChart:
     max_level = 12
     fmt = "<the bar's letter>"
     PLOT = (80, 70, 680, 610)  # x0, y0, x1, y1
+
+    def level_note(self, level):
+        gap = 100 * max(0.012, 0.22 * 0.65 ** (level - 1))
+        return (f"{2 * level + 2} bars with no value labels. The winning bar differs from the runner-up by about "
+                f"{gap:.0f}% of the chart height." if gap >= 2 else
+                f"{2 * level + 2} bars with no value labels. The winning bar differs from the runner-up by about {gap:.1f}% of the chart height.")
 
     def build(self, rng, level):
         n = 2 * level + 2
@@ -241,6 +257,18 @@ class GaugeRead:
         "What value is the needle on this gauge pointing to? Give a number.",
         "Read the dial: what is the reading shown by the pointer?",
     )
+
+    LEVEL_NOTES = (
+        "A 0 to 100 dial with every major tick labelled. The needle points at a labelled value.",
+        "A 0 to 100 dial. The needle sits on a small unlabelled tick between two labels.",
+        "A 0 to 100 dial. The needle can point at any whole number, between ticks.",
+        "An unfamiliar scale (for example 20 to 140) with only every other tick labelled.",
+        "An unfamiliar scale with only the two end values labelled.",
+        "An awkward scale (for example 15 to 95 in steps of 16) with only the end values labelled.",
+    )
+
+    def level_note(self, level):
+        return self.LEVEL_NOTES[level - 1]
 
     def build(self, rng, level):
         # (min, max, major step, minor step)
@@ -317,6 +345,9 @@ class PathTrace:
     X0, X1 = 90, 630
     NEAR = 10        # px: closer than this counts as touching
     MAX_MERGE = 24   # columns two paths may stay that close while crossing
+
+    def level_note(self, level):
+        return f"{level + 1} tangled paths that cross each other. The model must follow one from its start to its end."
 
     def build(self, rng, level):
         k = level + 1
@@ -424,6 +455,15 @@ class PriorConflict:
     PIPS = {4: (0, 2, 6, 8), 5: (0, 2, 4, 6, 8), 6: (0, 2, 3, 5, 6, 8), 7: (0, 2, 3, 4, 5, 6, 8),
             8: (0, 1, 2, 3, 5, 6, 7, 8), 9: tuple(range(9))}
     LAMPS = ((220, 50, 40), (240, 190, 30), (50, 170, 80))
+
+    LEVEL_NOTES = (
+        "A familiar layout exactly as usual, such as a clock face with 12 hour marks.",
+        "The same layout with one element more or fewer than usual, such as a clock face with 11 or 13 marks.",
+        "The same layout changed further, such as a clock face with 10 or 14 marks.",
+    )
+
+    def level_note(self, level):
+        return self.LEVEL_NOTES[level - 1]
 
     def build(self, rng, level):
         kind = rng.choice(sorted(self.KINDS))

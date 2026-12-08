@@ -72,6 +72,9 @@ class Routing(unittest.TestCase):
         status, meta = app.handle("GET", "/api/index?r=meta", b"", {}, "203.0.113.5")
         self.assertEqual(status, 200)
         self.assertEqual(len(meta["families"]), 7)
+        for fam in meta["families"]:                      # every level of every task is described
+            self.assertEqual(len(fam["levels"]), fam["max_level"])
+            self.assertTrue(all(isinstance(note, str) and note.endswith(".") for note in fam["levels"]))
         names = [p["name"] for p in meta["providers"]]
         self.assertEqual(names, ["hosted", *PROVIDERS])
         self.assertEqual(meta["rule"], dict(threshold=0.6, margin_over_chance=0.25, stop_after_failed_levels=2))

@@ -319,14 +319,25 @@
       syncSlot(slot);
     });
     $('#use-b').addEventListener('change', e => $('.slot[data-slot="1"]').classList.toggle('off', !e.target.checked));
-    const lvl = $('#s-level'), syncLevel = () => { $('#s-level-out').textContent = lvl.value; };
+    const lvl = $('#s-level'), syncLevel = () => {
+      const fam = family($('#s-family').value);
+      $('#s-level-out').textContent = lvl.value + ' of ' + fam.max_level;
+      $('#s-level-note').textContent = 'Level ' + lvl.value + ': ' + fam.levels[lvl.value - 1];
+    };
     $('#s-family').addEventListener('change', () => {
       lvl.max = family($('#s-family').value).max_level;
       if (+lvl.value > +lvl.max) lvl.value = lvl.max;
       syncLevel();
+      newImage();                                     // the picture always matches the chosen task and level
     });
     lvl.addEventListener('input', syncLevel);
+    lvl.addEventListener('change', newImage);
     $('#s-new').addEventListener('click', newImage);
+    $('#try').addEventListener('click', async () => {     // one click: a fresh image, then the model's answer
+      $('#single').scrollIntoView();
+      await newImage();
+      await askModels();
+    });
     $('#s-ask').addEventListener('click', askModels);
     $('#s-corrupt').addEventListener('click', corrupt);
     $('#l-start').addEventListener('click', runLadder);
@@ -338,6 +349,7 @@
     $('#l-family').addEventListener('change', ladderHint);
     $('#l-batch').addEventListener('change', ladderHint);
     ladderHint();
+    syncLevel();
     newImage();
   }
   init();
