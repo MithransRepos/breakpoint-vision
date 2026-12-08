@@ -46,10 +46,22 @@
   // Anonymous usage events: what was clicked, never a key, an image, a question or a reply. They go
   // to this site's own API (which decides what is kept), and only when the server says it records them.
   const session = [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, '0')).join('');
+  const tags = {};
+  const query = new URLSearchParams(location.search);
+  const src = (query.get('src') || '').toLowerCase();
+  if (/^[a-z0-9_-]{1,24}$/.test(src)) tags.source = src;
+  try {
+    if (query.has('me')) {
+      if (query.get('me') === '0') localStorage.removeItem('owner'); else localStorage.setItem('owner', '1');
+      query.delete('me');
+      history.replaceState(null, '', location.pathname + (query.toString() ? '?' + query : '') + location.hash);
+    }
+    if (localStorage.getItem('owner')) tags.owner = true;
+  } catch (e) { /* storage is blocked */ }
   function track(event, props = {}) {
     if (!state.meta || !state.meta.analytics) return;
     fetch('/api/index?r=step', { method: 'POST', headers: { 'content-type': 'application/json' }, keepalive: true,
-      body: JSON.stringify({ event, session, props }) }).catch(() => {});
+      body: JSON.stringify({ event, session, props: { ...props, ...tags } }) }).catch(() => {});
   }
   const outcome = r => (r.error ? 'failed' : r.correct ? 'correct' : 'wrong');
 
