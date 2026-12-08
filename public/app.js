@@ -209,7 +209,7 @@
       row.append(d);
       return;
     }
-    row.append(el('span', 'said', r.parsed === null ? 'no answer' : r.parsed),
+    row.append(el('span', 'said ' + (r.correct ? 'ok' : 'no'), r.parsed === null ? 'no answer' : r.parsed),
       el('span', 'pill ' + (r.correct ? 'ok' : 'no'), r.correct ? 'correct' : 'wrong'),
       el('span', 'secs', r.seconds + ' s'));
     const d = el('details'); d.append(el('summary', '', 'Full reply'), el('pre', '', r.reply));
@@ -231,18 +231,30 @@
       document.querySelectorAll('#s-results .pill.wait').forEach(p => { p.textContent = 'asking · ' + secs + ' s'; });
     }, 1000);
     for (const m of models) {
-      const card = el('div', 'res');
-      card.append(title(m));
+      const card = el('div', 'res'), expected = el('div', 'expected'), replies = {}, calls = [];
+      expected.append(el('span', '', 'Correct answer'), el('b', '', item.answer));
+      card.append(title(m), expected);                // the answer to compare against comes first
       for (const [mode, label] of [['image', 'With image'], ['blind', 'No image']]) {
         const row = el('div', 'row');
         row.append(el('span', 'mode', label), el('span', 'pill wait', 'asking · 0 s'));
         card.append(row);
-        jobs.push(api('ask', { ...ref(item), mode, ...m.request })
-          .then(r => fillRow(row, label, r), e => fillRow(row, label, { error: e.message })));
+        calls.push(api('ask', { ...ref(item), mode, ...m.request })
+          .then(r => r, e => ({ error: e.message }))
+          .then(r => { replies[mode] = r; fillRow(row, label, r); }));
       }
-      const expected = el('div', 'row');
-      expected.append(el('span', 'mode', 'Expected'), el('span', 'said', item.answer));
-      card.append(expected);
+      const verdict = el('p', 'takeaway');
+      verdict.hidden = true;
+      card.append(verdict);
+      jobs.push(Promise.all(calls).then(() => {       // one plain sentence on what the two answers mean
+        const seen = replies.image, blind = replies.blind;
+        if (seen.error) return;
+        verdict.textContent = !seen.correct ? 'Wrong with the image in front of it: the model misread this picture.'
+          : blind.error ? 'Right with the image.'
+          : blind.correct ? 'Right with the image, but also right without it: this one could be guessed.'
+          : 'Right with the image and wrong without it: the model really read the picture.';
+        verdict.classList.add(seen.correct ? 'ok' : 'no');
+        verdict.hidden = false;
+      }));
       $('#s-results').append(card);
     }
     await Promise.all(jobs);

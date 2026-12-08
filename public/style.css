@@ -182,3 +182,14 @@ footer { max-width: 1120px; margin: 0 auto; padding: 24px 24px 56px; color: var(
   .frame.loading::after { border-right-color: var(--teal); }
   .pill.wait { animation: none; }
 }
+
+/* ---- single test: the correct answer and the model's answers stand out ---- */
+.expected { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 12px 14px; margin-bottom: 4px; border: 1px solid var(--teal); border-radius: var(--r-sm); background: var(--teal-soft); }
+.expected span { font-size: 12px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; color: var(--teal); }
+.expected b { font-size: 28px; line-height: 1; font-weight: 800; color: var(--text); overflow-wrap: anywhere; }
+.row .said { font-size: 22px; line-height: 1; }
+.row .said.ok { color: var(--green); }
+.row .said.no { color: var(--red); }
+.takeaway { margin-top: 10px; padding: 10px 12px; border-radius: var(--r-sm); font-size: 13px; font-weight: 500; border: 1px solid var(--border); }
+.takeaway.ok { border-color: var(--green); background: rgba(47, 213, 138, .1); }
+.takeaway.no { border-color: var(--red); background: var(--red-soft); }
