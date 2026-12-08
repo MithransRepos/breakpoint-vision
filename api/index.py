@@ -35,5 +35,5 @@ class handler(BaseHTTPRequestHandler):
     def do_POST(self):
         self._run("POST")
 
-    def log_message(self, *args):      # no request logging: nothing a visitor sends is written anywhere
+    def log_message(self, *args):      # no request logging: requests, keys and addresses are never written to the logs
         pass

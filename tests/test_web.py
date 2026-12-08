@@ -242,6 +242,73 @@ class Asking(unittest.TestCase):
         self.assertNotIn("generationConfig", PROVIDERS["gemini"].request("m", SECRET, "q", None).body)
 
 
+class UsageEvents(unittest.TestCase):
+    KEY = "phc_testtoken0123456789"
+
+    def event(self, name="image_generated", session="ab" * 12, **props):
+        return dict(event=name, session=session, props=props)
+
+    def test_nothing_is_sent_anywhere_without_a_token(self):
+        transport = FakeTransport({})
+        app, _ = make_app(transport)
+        self.assertFalse(app.meta()["analytics"])
+        self.assertEqual(post(app, "event", self.event(family="bar_chart", level=2)), (200, {"ok": True}))
+        self.assertEqual(transport.calls, [])
+
+    def test_an_event_goes_to_posthog_anonymously_with_only_its_listed_fields(self):
+        transport = FakeTransport({"status": 1})
+        app, _ = make_app(transport, analytics_key=self.KEY)
+        self.assertTrue(app.meta()["analytics"])
+        headers = {**HEADERS, "x-vercel-ip-country": "IN", "x-vercel-ip-city": "New%20Delhi"}
+        data = self.event("model_asked", provider="custom", model="my-secret-internal-model", family="bar_chart",
+                          level=2, with_image="correct", no_image="wrong")
+        self.assertEqual(post(app, "event", data, headers)[0], 200)
+        call, secret, allow_retry = transport.calls[0]
+        self.assertEqual(call.url, "https://us.i.posthog.com/i/v0/e/")
+        self.assertEqual((secret, allow_retry, transport.deadlines), (self.KEY, False, [3.0]))
+        self.assertEqual(call.body["distinct_id"], "ab" * 12)
+        self.assertEqual(call.body["properties"], {
+            "provider": "custom", "model": "other", "family": "bar_chart", "level": 2, "with_image": "correct",
+            "no_image": "wrong", "country": "IN", "city": "New Delhi", "$process_person_profile": False, "$geoip_disable": True})
+        self.assertNotIn("203.0.113.5", json.dumps(call.body))            # the visitor's address is not sent
+        post(app, "event", self.event("model_asked", provider="gemini", model="gemini-3.8-flash"),
+             {**HEADERS, "x-vercel-ip-city": "<script>", "x-vercel-ip-country": "india"})
+        self.assertNotIn("city", transport.calls[1][0].body["properties"])
+        self.assertNotIn("country", transport.calls[1][0].body["properties"])
+        post(app, "event", self.event("page_opened", narrow=False, referrer="docs.google.com"))
+        self.assertEqual(transport.calls[2][0].body["properties"]["referrer"], "docs.google.com")
+        self.assertEqual(transport.calls[1][0].body["properties"]["model"], "gemini-3.8-flash")
+
+    def test_anything_outside_the_event_table_is_refused(self):
+        transport = FakeTransport({})
+        app, _ = make_app(transport, analytics_key=self.KEY)
+        for bad in (self.event("made_up"), self.event(session="short"), self.event(session="AB" * 12),
+                    self.event(key=SECRET), self.event(family="bar_chart", level="2"), self.event(family="nope"),
+                    self.event("model_asked", reply="the model said..."), dict(event="try_clicked", session="ab" * 12, props=[]),
+                    self.event("link_clicked", target="https://evil.example"), self.event(level=True),
+                    self.event("page_opened", referrer="https://x.example/path?token=1")):
+            self.assertEqual(post(app, "event", bad)[0], 400, bad)
+        self.assertEqual(post(app, "event", self.event(), {**HEADERS, "origin": "https://evil.example"})[0], 403)
+        self.assertEqual(transport.calls, [])
+
+    def test_a_delivery_failure_is_logged_without_the_token_and_hidden_from_the_visitor(self):
+        app, _ = make_app(FakeTransport(error=ApiError("The provider answered HTTP 401: [key removed]", 502)),
+                          analytics_key=self.KEY)
+        with mock.patch("sys.stderr", new_callable=io.StringIO) as log:
+            self.assertEqual(post(app, "event", self.event("try_clicked")), (200, {"ok": True}))
+        self.assertIn("not delivered", log.getvalue())
+        self.assertNotIn(self.KEY, log.getvalue())
+
+    def test_events_are_rate_limited_and_the_token_setting_is_validated(self):
+        app, _ = make_app(events_per_visitor_hour=2)
+        self.assertEqual([post(app, "event", self.event("try_clicked"))[0] for _ in range(3)], [200, 200, 429])
+        s = Settings.from_env({"POSTHOG_KEY": " " + self.KEY + " ", "POSTHOG_HOST": "attacker.example"})
+        self.assertEqual((s.analytics_key, s.analytics_host), (self.KEY, "us.i.posthog.com"))
+        self.assertEqual(Settings.from_env({"POSTHOG_KEY": "has space"}).analytics_key, "")
+        self.assertEqual(Settings.from_env({"POSTHOG_HOST": "eu.i.posthog.com"}).analytics_host, "eu.i.posthog.com")
+        self.assertNotIn(self.KEY, repr(s))
+
+
 class Limits(unittest.TestCase):
     def test_every_model_call_counts_against_the_per_visitor_ask_limit(self):
         app, clock = make_app(asks_per_visitor_hour=2)

@@ -112,7 +112,7 @@ sh run_all.sh gemini:gemini-3.8-flash
 Step by step:
 
 ```bash
-python -m unittest discover -s tests                         # 62 tests
+python -m unittest discover -s tests                         # 67 tests
 python -m vtf.mutate                                         # mutation test of the pixel checker
 python -m vtf.dataset --seed 2026 --levels 6 --per-level 5   # writes dataset/
 python -m vtf.evaluate --models gemini:<model-id> --limit 1  # cheap smoke run first
@@ -162,7 +162,7 @@ Run it locally with `python dev_server.py` and open http://localhost:8000. The d
 
 How it is built:
 
-- `public/` is a static page with no third-party scripts. `api/index.py` is one serverless function. Nothing is stored: every image is rebuilt from task, level and seed.
+- `public/` is a static page with no third-party scripts. `api/index.py` is one serverless function. No image, question, key or reply is stored: every image is rebuilt from task, level and seed.
 - `vtf/providers.py` holds each provider's request and reply format, shared by the benchmark and the demo. Adding a provider is one class and one entry.
 - `vtf/web/` is the API: request handling (`app.py`), the outbound HTTPS client (`transport.py`), rate limits (`limits.py`), settings (`config.py`) and items (`items.py`). `tests/test_web.py` covers it, including a local TLS server for the network code.
 
@@ -171,6 +171,7 @@ Security:
 - A visitor's key is held in the browser tab's memory, sent over HTTPS for one call, and never stored, logged or echoed; it is removed from any error text.
 - The server holds no API key of its own. Every model call uses the key the visitor typed, so there is no shared key to steal or run up, and generating and checking images needs no key at all. Per-visitor hourly limits apply to every request.
 - Custom endpoints must be public HTTPS on port 443. The server connects to the address it checked, verifies the certificate, follows no redirects, and enforces a 20-second deadline.
+- Usage analytics are anonymous and optional. With `POSTHOG_KEY` set, the page reports a fixed list of events (page opened, image generated, model asked, ladder run) to this server, which forwards them to PostHog. An event carries a random per-page-load id, short labels (task, level, provider, model name, result) and the country and city the hosting platform reports: never a key, an image, a question, a reply or an address. No third-party script runs in the browser.
 - A strict Content-Security-Policy, refusal of cross-site requests, and validation of every input field.
 
 Known limits of the demo: rate limits are held in memory per server instance, so they slow abuse rather than cap it; visitors are identified by the address Vercel reports; a custom endpoint lets the server send one constrained POST to a public HTTPS host of the visitor's choice; a live run with 4 images per level is a coarser estimate than the scorecard's 8.

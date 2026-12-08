@@ -5,6 +5,7 @@ Routes (all under /api/index, chosen by the `r` query parameter):
     POST r=item     generate and verify one image
     POST r=mutate   corrupt that image and show the checker's verdict
     POST r=ask      put the question to one model and grade the reply
+    POST r=event    record one anonymous usage event (see analytics.py)
 
 Error contract. A request the server refuses (bad input, rate limit, foreign
 origin) gets a 4xx/5xx status and {"error": message}. A model call that fails
@@ -33,6 +34,7 @@ from ..families import FAMILIES
 from ..grading import grade
 from ..protocol import BLIND_PREFIX, MARGIN_OVER_CHANCE, MAX_MISSES, THRESHOLD
 from ..providers import PROVIDERS, Provider, ReplyFormatError
+from .analytics import Analytics
 from .config import Settings
 from .errors import ApiError
 from .items import ItemRef, build_item, corrupt_item
@@ -57,8 +59,9 @@ class ModelChoice:
 
 class App:
     def __init__(self, settings: Settings, transport: Transport, limiter: RateLimiter,
-                 providers: dict[str, Provider] = PROVIDERS):
+                 providers: dict[str, Provider] = PROVIDERS, analytics: Analytics | None = None):
         self._settings, self._transport, self._limiter, self._providers = settings, transport, limiter, providers
+        self._analytics = analytics or Analytics(settings, transport, providers)
 
     # ------------------------------------------------------------- routing
     def handle(self, method: str, path: str, body: bytes, headers: dict, address: str) -> tuple[int, dict]:
@@ -70,7 +73,8 @@ class App:
             route = urllib.parse.parse_qs(urllib.parse.urlsplit(path).query).get("r", [""])[0]
             if method == "GET" and route == "meta":
                 return 200, self.meta()
-            handlers = {"item": self._item, "mutate": self._mutate, "ask": self._ask}
+            handlers = {"item": self._item, "mutate": self._mutate, "ask": self._ask,
+                        "event": lambda data, who: self._event(data, who, headers)}
             if method != "POST" or route not in handlers:
                 raise ApiError("Not found.", 404)
             return 200, handlers[route](self._json_body(body, headers), visitor)
@@ -111,6 +115,7 @@ class App:
                            levels=[f.level_note(level) for level in range(1, f.max_level + 1)])
                       for f in FAMILIES.values()],
             providers=providers,
+            analytics=self._analytics.enabled,
             rule=dict(threshold=THRESHOLD, margin_over_chance=MARGIN_OVER_CHANCE, stop_after_failed_levels=MAX_MISSES))
 
     def _item(self, data: dict, visitor: str) -> dict:
@@ -118,6 +123,11 @@ class App:
 
     def _mutate(self, data: dict, visitor: str) -> dict:
         return corrupt_item(ItemRef.parse(data))
+
+    def _event(self, data: dict, visitor: str, headers: dict) -> dict:
+        self._limiter.check("event", visitor, self._settings.events_per_visitor_hour)
+        self._analytics.record(data, headers.get("x-vercel-ip-country"), headers.get("x-vercel-ip-city"))
+        return dict(ok=True)
 
     def _ask(self, data: dict, visitor: str) -> dict:
         ref = ItemRef.parse(data)

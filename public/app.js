@@ -43,6 +43,16 @@
     return data;
   }
 
+  // Anonymous usage events: what was clicked, never a key, an image, a question or a reply. They go
+  // to this site's own API (which decides what is kept), and only when the server says it records them.
+  const session = [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, '0')).join('');
+  function track(event, props = {}) {
+    if (!state.meta || !state.meta.analytics) return;
+    fetch('/api/index?r=event', { method: 'POST', headers: { 'content-type': 'application/json' }, keepalive: true,
+      body: JSON.stringify({ event, session, props }) }).catch(() => {});
+  }
+  const outcome = r => (r.error ? 'failed' : r.correct ? 'correct' : 'wrong');
+
   // Every wait is shown the same way: a spinner and a few words saying what is happening.
   const spinner = () => { const s = el('span', 'spin'); s.setAttribute('aria-hidden', 'true'); return s; };
 
@@ -174,6 +184,7 @@
       });
       if (request !== state.imageRequest) return;     // a newer image was asked for while this one was drawn
       state.item = item;
+      track('image_generated', { family: item.family, level: item.level });
     } catch (e) {
       if (request !== state.imageRequest) return;
       showError('#s-error', e.message + (state.item ? ' The previous image is shown again.' : ''));
@@ -201,6 +212,7 @@
       const m = await api('mutate', ref(item));
       if (!current()) return;                         // a new image was asked for while this one was being corrupted
       $('#s-mut-img').src = m.image;
+      track('image_corrupted', { family: item.family, level: item.level, caught: m.caught });
       $('#s-mut-cap').textContent = 'Corrupted on purpose: ' + m.what;
       check.replaceChildren(
         verdictHead(m.caught ? 'Caught' : 'Missed', [['Label says', m.label], ['Checker read', m.checker_read]]),
@@ -261,6 +273,8 @@
       card.append(verdict);
       jobs.push(Promise.all(calls).then(() => {       // one plain sentence on what the two answers mean
         const seen = replies.image, blind = replies.blind;
+        track('model_asked', { provider: m.request.model.provider, model: m.name, family: item.family, level: item.level,
+          with_image: outcome(seen), no_image: outcome(blind) });
         if (seen.error) return;
         verdict.textContent = !seen.correct ? 'Wrong with the image in front of it: the model misread this picture.'
           : blind.error ? 'Right with the image.'
@@ -321,7 +335,7 @@
     chip.textContent = r.error ? '!' : r.correct ? '✓' : '×';
     chip.title = r.error ? r.error : 'Expected ' + r.item.answer + ', model said ' + said(r);
     chip.setAttribute('aria-label', 'Level ' + level + ', image ' + n + ': ' + what + '. ' + chip.title);
-    if (r.item) { chip.disabled = false; chip.addEventListener('click', () => showDetail(chip, r)); }
+    if (r.item) { chip.disabled = false; chip.addEventListener('click', () => { showDetail(chip, r); track('square_opened'); }); }
   }
 
   async function climb(m, fam, batch, seed, col) {
@@ -370,7 +384,7 @@
         const first = results.find(r => r && r.error);
         verdict.textContent = 'error';
         setStatus(status, 'Stopped at level ' + level + ': every call failed. ' + (first ? first.error : ''), false);
-        return;
+        return { outcome: 'failed', passed };
       }
       const correct = valid.filter(r => r.correct).length;
       const chance = valid.reduce((s, r) => s + r.item.chance, 0) / valid.length;
@@ -394,6 +408,7 @@
       showDetail(example.chip, example.r);
       status.append(' The first image it got wrong at level ' + example.level + ' is shown below.');
     }
+    return { outcome: state.stopAsked ? 'stopped' : topPassed ? 'top' : 'finished', passed };
   }
 
   async function runLadder() {
@@ -409,6 +424,7 @@
     const locked = [$('#l-family'), $('#l-batch')];
     busy($('#l-start'), 'Running…'); $('#l-detail').hidden = true;
     locked.forEach(c => { c.disabled = true; });
+    track('ladder_started', { family: fam.name, batch, models: models.length });
     $('#l-cols').replaceChildren();
     await Promise.all(models.map(m => {
       const col = el('div', 'col'), big = el('div', 'big'), status = el('p', 'status');
@@ -417,7 +433,10 @@
       big.append(el('b', '', '0'), el('span', '', 'highest level passed, of ' + fam.max_level));
       col.append(title(m), big, status, el('p', 'tap', 'Click any square to see that image and what the model said.'), el('div', 'rows'));   // progress sits above the rows, where it is seen
       $('#l-cols').append(col);
-      return climb(m, fam, batch, seed, col).catch(e => setStatus(status, e.message, false));
+      return climb(m, fam, batch, seed, col).then(done => track('ladder_finished', {
+        provider: m.request.model.provider, model: m.name, family: fam.name, batch,
+        outcome: done.outcome, breaking_point: done.passed,
+      }), e => setStatus(status, e.message, false));
     }));
     state.ladderRunning = false;
     idle($('#l-start')); stop.hidden = true;
@@ -461,7 +480,18 @@
       });
       syncSlot(slot);
     });
-    $('#use-b').addEventListener('change', e => $('.slot[data-slot="1"]').classList.toggle('off', !e.target.checked));
+    $('#use-b').addEventListener('change', e => {
+      $('.slot[data-slot="1"]').classList.toggle('off', !e.target.checked);
+      track('compare_toggled', { on: e.target.checked });
+    });
+    const opened = { narrow: window.innerWidth < 760 };
+    try {                                             // the site the visitor came from: its name only, never the full address
+      const from = new URL(document.referrer).hostname.toLowerCase();
+      if (from && from !== location.hostname) opened.referrer = from;
+    } catch (e) { /* no referrer */ }
+    track('page_opened', opened);
+    for (const [selector, target] of [['a[href^="/report"]', 'scorecard'], ['a[href*="github.com"]', 'github'], ['a[href="#how"]', 'how']])
+      document.querySelectorAll(selector).forEach(a => a.addEventListener('click', () => track('link_clicked', { target })));
     const lvl = $('#s-level'), syncLevel = () => {
       const fam = family($('#s-family').value);
       $('#s-level-out').textContent = lvl.value + ' of ' + fam.max_level;
@@ -478,6 +508,7 @@
     $('#s-new').addEventListener('click', newImage);
     $('#try').addEventListener('click', async e => {      // one click: a fresh image and the checker at work
       const btn = e.currentTarget;
+      track('try_clicked');
       $('#single').scrollIntoView();
       busy(btn, 'Drawing an image…');
       await newImage();
