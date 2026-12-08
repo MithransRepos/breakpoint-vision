@@ -16,7 +16,6 @@ keys. Their scores say nothing about any real model.
 """
 from __future__ import annotations
 
-import base64
 import json
 import os
 import random
@@ -25,8 +24,11 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+from .providers import ANTHROPIC_DEFAULT_MAX_TOKENS
+from .providers import PROVIDERS as FORMATS
+
 BLIND_PREFIX = "(No image is attached to this question. Give your single best guess anyway.)\n\n"
-MAX_TOKENS = 1024
+MAX_TOKENS = ANTHROPIC_DEFAULT_MAX_TOKENS
 
 
 def load_env(path=".env"):
@@ -64,44 +66,17 @@ def _key(name):
     return v
 
 
-def _anthropic(model, prompt, png):
-    content = [{"type": "text", "text": prompt}]
-    if png:
-        content.insert(0, {"type": "image", "source": {"type": "base64", "media_type": "image/png",
-                                                       "data": base64.b64encode(png).decode()}})
-    r = _post("https://api.anthropic.com/v1/messages",
-              {"x-api-key": _key("ANTHROPIC_API_KEY"), "anthropic-version": "2023-06-01"},
-              {"model": model, "max_tokens": MAX_TOKENS, "messages": [{"role": "user", "content": content}]})
-    return "".join(b.get("text", "") for b in r["content"] if b["type"] == "text")
+def _adapter(name):
+    """Bind one provider format (vtf/providers.py) to this module's retrying client and env keys."""
+    provider = FORMATS[name]
 
-
-def _openai_style(url, key_name):
     def call(model, prompt, png):
-        content = [{"type": "text", "text": prompt}]
-        if png:
-            content.append({"type": "image_url",
-                            "image_url": {"url": "data:image/png;base64," + base64.b64encode(png).decode()}})
-        r = _post(url, {"authorization": "Bearer " + _key(key_name)},
-                  {"model": model, "messages": [{"role": "user", "content": content}]})
-        return r["choices"][0]["message"]["content"] or ""
+        c = provider.request(model, _key(provider.key_env), prompt, png)   # same payloads as before the split
+        return provider.reply_text(_post(c.url, c.headers, c.body))
     return call
 
 
-def _gemini(model, prompt, png):
-    parts = [{"text": prompt}]
-    if png:
-        parts.insert(0, {"inline_data": {"mime_type": "image/png", "data": base64.b64encode(png).decode()}})
-    r = _post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-              {"x-goog-api-key": _key("GEMINI_API_KEY")}, {"contents": [{"parts": parts}]})
-    return "".join(p.get("text", "") for p in r["candidates"][0]["content"]["parts"])
-
-
-PROVIDERS = {
-    "anthropic": _anthropic,
-    "openai": _openai_style("https://api.openai.com/v1/chat/completions", "OPENAI_API_KEY"),
-    "openrouter": _openai_style("https://openrouter.ai/api/v1/chat/completions", "OPENROUTER_API_KEY"),
-    "gemini": _gemini,
-}
+PROVIDERS = {name: _adapter(name) for name, p in FORMATS.items() if p.key_env}
 
 # ---------------------------------------------------------------- mock models
 MOCKS = {  # name: (accuracy at level 1, accuracy lost per level, share of off-format replies)

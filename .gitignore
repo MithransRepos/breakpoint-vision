@@ -9,3 +9,5 @@ out/
 .idea/
 .vscode/
 demo_out/
+public/report/
+.vercel

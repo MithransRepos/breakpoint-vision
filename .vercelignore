@@ -1,0 +1,13 @@
+.env
+.env.*
+.venv
+dataset
+runs
+logs
+tests
+docs
+out
+demo_out
+public/report
+__pycache__
+*.pyc

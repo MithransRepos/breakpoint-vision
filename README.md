@@ -6,6 +6,8 @@ Breakpoint is a factory for visual tests. It draws pictures whose answers are fi
 
 Innodata AI Hackathon 2026, Track 2: Visual Problem & Model Evaluation. Team Excelsior.
 
+**Live demo: https://breakpoint-vision.vercel.app** ([full scorecard](https://breakpoint-vision.vercel.app/report/index.html))
+
 ![Accuracy by difficulty level](report/accuracy_by_level.png)
 
 ## Why this problem
@@ -151,3 +153,24 @@ A full run is 1,035 calls per model (810 with the image, 225 without). The break
 Built with Claude Code (Claude Fable 5.2) for research, code and review. Models under test: `gemini-3.5-flash-lite`, `gemini-3.8-flash`, `gemini-4-hydrogen` through the Gemini API. Libraries: Pillow, NumPy, Matplotlib. No third-party datasets or benchmark code are included.
 
 MIT licence.
+
+## Live demo
+
+The demo at https://breakpoint-vision.vercel.app runs the same generator, checker and grader as the benchmark. A visitor can generate a fresh verified image, corrupt it and watch the checker catch the mismatch, ask a model with and without the image, and climb the difficulty ladder to find a model's breaking point, for one model or two side by side. Any vision model can be tested with the visitor's own key: Gemini, OpenAI, Anthropic, OpenRouter, or any OpenAI-compatible endpoint.
+
+Run it locally with `python dev_server.py` and open http://localhost:8000.
+
+How it is built:
+
+- `public/` is a static page with no third-party scripts. `api/index.py` is one serverless function. Nothing is stored: every image is rebuilt from task, level and seed.
+- `vtf/providers.py` holds each provider's request and reply format, shared by the benchmark and the demo. Adding a provider is one class and one entry.
+- `vtf/web/` is the API: request handling (`app.py`), the outbound HTTPS client (`transport.py`), rate limits (`limits.py`), settings (`config.py`) and items (`items.py`). `tests/test_web.py` covers it, including a local TLS server for the network code.
+
+Security:
+
+- A visitor's key is held in the browser tab's memory, sent over HTTPS for one call, and never stored, logged or echoed; it is removed from any error text.
+- The demo's own key works only with an allow-list of Gemini models, only against Google's host, with a reply-size ceiling and per-visitor and global hourly limits.
+- Custom endpoints must be public HTTPS on port 443. The server connects to the address it checked, verifies the certificate, follows no redirects, and enforces a 20-second deadline.
+- A strict Content-Security-Policy, refusal of cross-site requests, and validation of every input field.
+
+Known limits of the demo: rate limits are held in memory per server instance, so they slow abuse rather than cap it (the cap is the quota on the key); visitors are identified by the address Vercel reports; a custom endpoint lets the server send one constrained POST to a public HTTPS host of the visitor's choice; a live run with 4 images per level is a coarser estimate than the scorecard's 8.

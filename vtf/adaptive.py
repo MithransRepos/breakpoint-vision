@@ -30,13 +30,20 @@ from .evaluate import run_one, slug
 from .families import FAMILIES
 from .models import load_env
 
-MARGIN_OVER_CHANCE = 0.25
+THRESHOLD = 0.6               # share correct needed to pass a level
+MARGIN_OVER_CHANCE = 0.25     # and at least this far above the chance rate
+MAX_MISSES = 2                # consecutive failed levels that end the search
 
 
-def search(model, family, out: Path, master=2026, batch=8, threshold=0.6, log=print):
+def level_passed(correct: int, asked: int, chance: float, threshold: float = THRESHOLD) -> bool:
+    """The one definition of passing a level. The live demo's page applies the same rule."""
+    return asked > 0 and correct / asked >= max(threshold, chance + MARGIN_OVER_CHANCE)
+
+
+def search(model, family, out: Path, master=2026, batch=8, threshold=THRESHOLD, log=print):
     fam = FAMILIES[family]
     trace, passed, misses, level, index = [], [], 0, 1, 0
-    while level <= fam.max_level and misses < 2:
+    while level <= fam.max_level and misses < MAX_MISSES:
         items = []
         for _ in range(batch):
             items.append(make_items(family, level, master, "adaptive", index, out, variants=("base",))[0][0])
@@ -48,7 +55,7 @@ def search(model, family, out: Path, master=2026, batch=8, threshold=0.6, log=pr
             return dict(family=family, breaking_point=None, max_level=fam.max_level, trace=trace, error="calls failed")
         correct = sum(r["correct"] for _, r in valid)
         chance = sum(it.chance for it, _ in valid) / len(valid)
-        ok = correct / len(valid) >= max(threshold, chance + MARGIN_OVER_CHANCE)
+        ok = level_passed(correct, len(valid), chance, threshold)
         trace.append(dict(level=level, asked=len(valid), correct=correct, chance=round(chance, 3), passed=ok,
                           failed_calls=len(results) - len(valid),
                           replies=[dict(item=it.id, answer=it.answer, said=r["parsed"], correct=r["correct"]) for it, r in valid]))
@@ -71,7 +78,7 @@ def main():
     ap.add_argument("--runs", default="runs")
     ap.add_argument("--work", default="dataset/adaptive", help="where the freshly generated items go")
     ap.add_argument("--batch", type=int, default=8)
-    ap.add_argument("--threshold", type=float, default=0.6)
+    ap.add_argument("--threshold", type=float, default=THRESHOLD)
     ap.add_argument("--seed", type=int, default=2026, help="change this to draw a different set of fresh items")
     ap.add_argument("--families", nargs="*")
     a = ap.parse_args()

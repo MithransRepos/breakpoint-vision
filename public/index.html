@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<title>Breakpoint: find where a model's vision breaks</title>
+<meta name="description" content="Generate verified visual puzzles, test any vision model on them, and find the difficulty level where it stops seeing.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="dot" aria-hidden="true"></span>BREAKPOINT</div>
+  <nav aria-label="Sections">
+    <a href="#models">Models</a>
+    <a href="#single">Single test</a>
+    <a href="#ladder">Breaking point</a>
+    <a href="/report/index.html">Full scorecard</a>
+    <a href="https://github.com/MithransRepos/breakpoint-vision" rel="noopener">GitHub</a>
+  </nav>
+</header>
+
+<main>
+<section class="hero">
+  <p class="caption">Vision stress test for AI models</p>
+  <h1>Find where a model's vision <span class="accent">breaks</span>.</h1>
+  <p class="lede">Breakpoint draws a fresh puzzle image, proves the answer from the pixels with an independent checker, then asks a model to read it. Raise the difficulty until the model stops seeing.</p>
+  <div class="stats">
+    <div class="stat"><b>7</b><span>task families</span></div>
+    <div class="stat"><b>280 / 280</b><span>corrupted images caught by the checker</span></div>
+    <div class="stat"><b>55.6% → 96.5%</b><span>three Gemini models on 810 verified images</span></div>
+    <div class="stat"><b>~9%</b><span>correct with no image attached</span></div>
+  </div>
+</section>
+
+<section class="card" id="models">
+  <div class="head"><span class="step">1</span><h2>Choose the models</h2></div>
+  <p class="sub">Test one model, or two side by side on identical images.</p>
+  <div class="slots">
+    <div class="slot" data-slot="0">
+      <div class="slot-title"><span class="tag">A</span>Model A</div>
+      <label>Provider<select class="provider"></select></label>
+      <label class="f-url">Base URL<input class="base-url" type="url" placeholder="https://api.example.com/v1" autocomplete="off" spellcheck="false"></label>
+      <label class="f-pick">Model<select class="model-pick"></select></label>
+      <label class="f-id">Model id<input class="model-id" type="text" autocomplete="off" spellcheck="false"></label>
+      <label class="f-key">API key<input class="key" type="password" placeholder="Paste your key" autocomplete="off" spellcheck="false"></label>
+      <p class="slot-note" role="status"></p>
+    </div>
+    <div class="slot off" data-slot="1">
+      <div class="slot-title"><span class="tag b">B</span>Model B
+        <label class="switch"><input type="checkbox" id="use-b"><span>Compare</span></label>
+      </div>
+      <label>Provider<select class="provider"></select></label>
+      <label class="f-url">Base URL<input class="base-url" type="url" placeholder="https://api.example.com/v1" autocomplete="off" spellcheck="false"></label>
+      <label class="f-pick">Model<select class="model-pick"></select></label>
+      <label class="f-id">Model id<input class="model-id" type="text" autocomplete="off" spellcheck="false"></label>
+      <label class="f-key">API key<input class="key" type="password" placeholder="Paste your key" autocomplete="off" spellcheck="false"></label>
+      <p class="slot-note" role="status"></p>
+    </div>
+  </div>
+  <p class="secure"><span class="lock" aria-hidden="true"></span>A key you enter stays in this tab's memory. It is sent over HTTPS with each question, used for that one call, and never stored or logged. It is gone when you close the tab.</p>
+</section>
+
+<section class="card" id="single">
+  <div class="head"><span class="step">2</span><h2>Test one image</h2></div>
+  <p class="sub">Every image is new. The answer is fixed before drawing, then read back from the pixels by a separate program.</p>
+  <div class="controls">
+    <label>Task<select id="s-family"></select></label>
+    <label class="grow">Difficulty <output id="s-level-out" for="s-level">3</output><input id="s-level" type="range" min="1" max="12" value="3" step="1"></label>
+    <button class="btn primary" id="s-new">New image</button>
+  </div>
+  <div class="stage" id="s-stage" hidden>
+    <div class="frames">
+      <figure><img id="s-img" alt="Generated puzzle image"><figcaption id="s-cap"></figcaption></figure>
+      <figure id="s-mut" hidden><img id="s-mut-img" alt="Deliberately corrupted puzzle image"><figcaption id="s-mut-cap"></figcaption></figure>
+    </div>
+    <div class="side">
+      <p class="caption">Question sent to the model</p>
+      <p class="question" id="s-question"></p>
+      <div class="check" id="s-check" role="status"></div>
+      <div class="check bad" id="s-mut-check" role="status" hidden></div>
+      <div class="actions">
+        <button class="btn primary" id="s-ask">Ask the model</button>
+        <button class="btn" id="s-corrupt">Corrupt the image</button>
+      </div>
+      <p class="error" id="s-error" role="alert" hidden></p>
+      <div class="results" id="s-results" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<section class="card" id="ladder">
+  <div class="head"><span class="step">3</span><h2>Find the breaking point</h2></div>
+  <p class="sub">Climbs the difficulty ladder with fresh images. A level is passed at 60% correct and at least 25 points above chance. The run stops after two failed levels in a row.</p>
+  <div class="controls">
+    <label>Task<select id="l-family"></select></label>
+    <label>Images per level<select id="l-batch"><option value="4">4 (quick)</option><option value="8">8 (as in the scorecard)</option></select></label>
+    <button class="btn primary" id="l-start">Find breaking point</button>
+    <button class="btn" id="l-stop" hidden>Stop</button>
+  </div>
+  <p class="hint" id="l-hint"></p>
+  <p class="error" id="l-error" role="alert" hidden></p>
+  <div class="ladders" id="l-cols"></div>
+  <div class="detail" id="l-detail" aria-live="polite" hidden>
+    <img id="d-img" alt="Puzzle image for the selected result">
+    <div>
+      <p class="caption" id="d-title"></p>
+      <p class="question" id="d-question"></p>
+      <p id="d-verdict"></p>
+      <pre id="d-reply"></pre>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p>Breakpoint, by team Excelsior for the Innodata AI Hackathon 2026. Grading is deterministic, with no AI judge. A live run with 4 images per level is a coarser estimate than the <a href="/report/index.html">full scorecard</a>.</p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
