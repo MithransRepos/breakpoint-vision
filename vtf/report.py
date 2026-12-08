@@ -33,7 +33,14 @@ from .dataset import load  # noqa: E402
 from .families import FAMILIES  # noqa: E402
 from .grading import grade  # noqa: E402
 
-COLOURS = ["#2a78d6", "#eb6834", "#1baf7a", "#9b5de5", "#c9a227", "#d6457b"]
+COLOURS = ["#4f8cff", "#ff8a4c", "#2fd58a", "#b38cff", "#ffc043", "#ff6fa3"]
+# The chart is drawn for the scorecard's black page: card-grey panels, white text, soft grid.
+CHART_STYLE = {
+    "figure.facecolor": "#000000", "savefig.facecolor": "#000000", "axes.facecolor": "#181818",
+    "axes.edgecolor": "#2a2a2a", "axes.labelcolor": "#999999", "axes.titlecolor": "#ffffff",
+    "text.color": "#ffffff", "xtick.color": "#999999", "ytick.color": "#999999", "grid.color": "#ffffff",
+    "legend.facecolor": "#1f1f1f", "legend.edgecolor": "#2a2a2a", "legend.labelcolor": "#ffffff",
+}
 
 
 def wilson(k, n, z=1.96):
@@ -118,39 +125,40 @@ def analyse(dataset: Path, runs: Path):
 
 
 def chart_levels(models, out: Path):
-    fams = [f for f in FAMILIES if any(f in m["families"] for m in models)]
-    fig, axes = plt.subplots(2, 4, figsize=(17, 7), sharey=True)
-    for ax, fam in zip(axes.flat, fams):
-        chance = {}
-        for i, m in enumerate(models):
-            f = m["families"].get(fam)
-            if not f:
-                continue
-            lv = sorted(f["levels"])
-            acc = [f["levels"][x]["acc"] for x in lv]
-            lo = [f["levels"][x]["ci"][0] for x in lv]
-            hi = [f["levels"][x]["ci"][1] for x in lv]
-            ax.plot(lv, acc, marker="o", color=COLOURS[i % 6], label=m["name"], linewidth=2)
-            ax.fill_between(lv, lo, hi, color=COLOURS[i % 6], alpha=0.12)
-            chance.update({x: f["levels"][x]["chance"] for x in lv})
-        if chance:
-            cl = sorted(chance)
-            ax.plot(cl, [chance[x] for x in cl], color="#888", linestyle="--", linewidth=1)
-            ax.text(cl[-1], chance[cl[-1]] + 0.03, "chance", color="#666", fontsize=8, ha="right")
-        ax.set_title(FAMILIES[fam].title, fontsize=11)
-        ax.set_ylim(-0.03, 1.03)
-        ax.set_xlabel("difficulty level")
-        ax.set_xticks(sorted(chance) or [1])
-        ax.grid(alpha=0.25)
-    for ax in axes.flat[len(fams):]:
-        ax.axis("off")
-    axes[0][0].set_ylabel("accuracy")
-    axes[1][0].set_ylabel("accuracy")
-    axes[0][0].legend(fontsize=8, loc="lower left")
-    fig.suptitle("Accuracy by difficulty level (shaded: 95% interval, resampling whole scenes)", fontsize=13)
-    fig.tight_layout()
-    fig.savefig(out / "accuracy_by_level.png", dpi=110)
-    plt.close(fig)
+    with plt.rc_context(CHART_STYLE):
+        fams = [f for f in FAMILIES if any(f in m["families"] for m in models)]
+        fig, axes = plt.subplots(2, 4, figsize=(17, 7), sharey=True)
+        for ax, fam in zip(axes.flat, fams):
+            chance = {}
+            for i, m in enumerate(models):
+                f = m["families"].get(fam)
+                if not f:
+                    continue
+                lv = sorted(f["levels"])
+                acc = [f["levels"][x]["acc"] for x in lv]
+                lo = [f["levels"][x]["ci"][0] for x in lv]
+                hi = [f["levels"][x]["ci"][1] for x in lv]
+                ax.plot(lv, acc, marker="o", color=COLOURS[i % 6], label=m["name"], linewidth=2)
+                ax.fill_between(lv, lo, hi, color=COLOURS[i % 6], alpha=0.16)
+                chance.update({x: f["levels"][x]["chance"] for x in lv})
+            if chance:
+                cl = sorted(chance)
+                ax.plot(cl, [chance[x] for x in cl], color="#999", linestyle="--", linewidth=1)
+                ax.text(cl[-1], chance[cl[-1]] + 0.03, "chance", color="#999", fontsize=8, ha="right")
+            ax.set_title(FAMILIES[fam].title, fontsize=11)
+            ax.set_ylim(-0.03, 1.03)
+            ax.set_xlabel("difficulty level")
+            ax.set_xticks(sorted(chance) or [1])
+            ax.grid(alpha=0.1)
+        for ax in axes.flat[len(fams):]:
+            ax.axis("off")
+        axes[0][0].set_ylabel("accuracy")
+        axes[1][0].set_ylabel("accuracy")
+        axes[0][0].legend(fontsize=8, loc="lower left")
+        fig.suptitle("Accuracy by difficulty level (shaded: 95% interval, resampling whole scenes)", fontsize=13)
+        fig.tight_layout()
+        fig.savefig(out / "accuracy_by_level.png", dpi=110)
+        plt.close(fig)
 
 
 def write_csv(items, models, out: Path):
@@ -287,14 +295,51 @@ def write_md(items, models, ver, out: Path, sim_note):
     (out / "REPORT.md").write_text("\n".join(L) + "\n")
 
 
-CSS = """body{font:15px/1.5 -apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#1c1c1c;max-width:1180px;margin:32px auto;padding:0 20px}
-h1{font-size:26px}h2{font-size:19px;margin-top:38px;border-bottom:1px solid #ddd;padding-bottom:6px}
-table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:7px 10px;border-bottom:1px solid #e6e6e6;text-align:left}
-th{background:#f5f6f8}td.num{text-align:right;font-variant-numeric:tabular-nums}
-.note{background:#fff5e0;border-left:4px solid #e0a020;padding:10px 14px;margin:14px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
-.card{border:1px solid #ddd;border-radius:8px;padding:10px;font-size:13px}.card img{width:100%;border:1px solid #eee}
-.ok{color:#17803d;font-weight:600}.bad{color:#c0271f;font-weight:600}.muted{color:#666}img.chart{max-width:100%}"""
+# Same look as the live app (public/style.css). Kept inline so the page works as a single file opened
+# from disk: no scripts, nothing fetched from another site. The Sora files sit next to the report on the
+# site (../fonts/); where they are missing the page falls back to the system font.
+CSS = "".join(
+    f'@font-face{{font-family:Sora;font-weight:{w};font-display:swap;src:url(../fonts/Sora_{w}{n}.ttf) format("truetype")}}\n'
+    for w, n in ((400, "Regular"), (500, "Medium"), (600, "SemiBold"), (700, "Bold"), (800, "ExtraBold"))
+) + """:root{--bg:#000;--card:#181818;--raised:#1f1f1f;--border:#2a2a2a;--border-soft:rgba(255,255,255,.12);
+--text:#fff;--muted:#999;--teal:#00ffc8;--teal-glow:rgba(0,255,200,.3);--red:#ff5a45;--green:#2fd58a;--yellow:#ffc043;
+--r-sm:4px;--r-md:8px;--r-xl:12px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.5 Sora,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--teal);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,p{margin:0}
+.top{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 24px;
+background:rgba(0,0,0,.78);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--border-soft)}
+.brand{font-weight:800;letter-spacing:3px;font-size:14px;display:flex;align-items:center;gap:10px;color:var(--text)}
+.brand:hover{text-decoration:none}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--teal);box-shadow:0 0 14px var(--teal-glow)}
+.top nav{display:flex;gap:20px;flex-wrap:wrap;align-items:center;font-size:13px;font-weight:500}
+.top nav a{color:var(--muted)}.top nav a:hover{color:var(--text);text-decoration:none}
+.top nav a.app{color:#000;background:var(--teal);font-weight:700;padding:6px 14px;border-radius:var(--r-sm)}
+.top nav a.app:hover{color:#000;box-shadow:0 0 22px var(--teal-glow)}
+a:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+main{max-width:1180px;margin:0 auto;padding:0 24px 72px}
+.hero{padding:56px 0 8px}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.05;font-weight:800;letter-spacing:-1.2px;margin-bottom:16px}
+.accent{color:var(--teal);text-shadow:0 0 34px var(--teal-glow)}
+h2{font-size:22px;font-weight:700;letter-spacing:-.4px;margin:48px 0 10px;scroll-margin-top:70px}
+p{max-width:860px;margin-top:10px}.muted{color:var(--muted);font-size:14px}
+code{font:13px ui-monospace,Menlo,monospace;color:#cbcbcb;background:#0d0d0d;border:1px solid var(--border);border-radius:var(--r-sm);padding:1px 6px}
+.note{background:rgba(255,192,67,.1);border:1px solid var(--yellow);border-radius:var(--r-sm);padding:12px 14px;margin-top:18px;font-size:14px}
+.tbl{background:var(--card);border:1px solid var(--border);border-radius:var(--r-md);overflow-x:auto;margin-top:16px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}table.wide td{white-space:nowrap}
+th,td{padding:11px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--border)}
+th{font-size:11px;font-weight:500;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);background:var(--raised);vertical-align:bottom}
+tr:last-child td{border-bottom:0}tr:hover td{background:rgba(255,255,255,.03)}
+td:first-child{font-weight:600;white-space:nowrap}td b{color:var(--teal);font-weight:700}
+.chart{display:block;width:100%;height:auto;margin-top:16px;border:1px solid var(--border);border-radius:var(--r-xl)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:16px}
+.item{background:var(--card);border:1px solid var(--border);border-radius:var(--r-md);padding:12px;font-size:13px;color:var(--muted);min-width:0;overflow-wrap:anywhere}
+.item img{display:block;width:100%;height:auto;background:#fff;border:1px solid var(--border);border-radius:var(--r-sm);margin-bottom:12px}
+.cap{font-size:11px;font-weight:500;letter-spacing:.8px;text-transform:uppercase}.cap b{color:var(--teal);font-weight:700}
+.q{color:var(--text);margin:6px 0}
+.ok{color:var(--green);font-weight:700}.bad{color:var(--red);font-weight:700}
+@media (max-width:760px){.top nav a:not(.app){display:none}.hero{padding-top:36px}th,td{padding:9px 10px}}"""
 
 
 def write_html(items, models, ver, dataset: Path, out: Path, sim_note):
@@ -302,38 +347,51 @@ def write_html(items, models, ver, dataset: Path, out: Path, sim_note):
     samples = out / "samples"
     shutil.rmtree(samples, ignore_errors=True)
     samples.mkdir()
+    nav = []
 
     def img(it):
         dst = samples / Path(it.image).name
         shutil.copy(dataset / it.image, dst)
         return f"samples/{dst.name}"
 
+    def h2(title, label=None):
+        """Section heading; with a label it also gets a link in the top bar."""
+        if not label:
+            return f"<h2>{e(title)}</h2>"
+        nav.append(f'<a href="#s{len(nav) + 1}">{e(label)}</a>')
+        return f'<h2 id="s{len(nav)}">{e(title)}</h2>'
+
     def table(head, rows, bold=()):
         def cell(i, c):
             return f"<td><b>{e(c)}</b></td>" if i in bold else f"<td>{e(c)}</td>"
-        return ("<table><tr>" + "".join(f"<th>{e(h)}</th>" for h in head) + "</tr>" +
-                "".join("<tr>" + "".join(cell(i, c) for i, c in enumerate(r)) + "</tr>" for r in rows) + "</table>")
+        wide = ' class="wide"' if len(head) > 7 else ""
+        return (f'<div class="tbl"><table{wide}><tr>' + "".join(f"<th>{e(h)}</th>" for h in head) + "</tr>" +
+                "".join("<tr>" + "".join(cell(i, c) for i, c in enumerate(r)) + "</tr>" for r in rows) + "</table></div>")
 
-    H = [f"<!doctype html><meta charset=utf-8><title>Breakpoint scorecard</title><style>{CSS}</style>",
-         "<h1>Breakpoint: scorecard</h1>",
-         f"<p class=muted>{ver['total_items']} items · {len(ver['families'])} task families · seed {ver['seed']} · "
-         f"dataset fingerprint <code>{ver['manifest_sha256'][:16]}</code></p>"]
+    def item(it, caption, verdict):
+        return (f'<div class="item"><img src="{img(it)}" alt="" loading="lazy"><div class="cap"><b>{e(FAMILIES[it.family].title)}</b>'
+                f' · {caption}</div><div class="q">{e(it.question.split(chr(10))[0])}</div><div>{verdict}</div></div>')
+
+    H = ['<header class="hero"><h1>Breakpoint: <span class="accent">scorecard</span></h1>',
+         f'<p class="muted">{ver["total_items"]} items · {len(ver["families"])} task families · seed {ver["seed"]} · '
+         f'dataset fingerprint <code>{ver["manifest_sha256"][:16]}</code></p></header>']
     if sim_note:
-        H.append(f"<div class=note>{e(sim_note)}</div>")
-    H += ["<h2>Overall</h2>", f"<p>{e(OVERALL_TEXT)}</p>", table(OVERALL_HEAD, overall_rows(models), bold=(1,)),
-          "<h2>Results by model and task</h2>", table(HEAD, table_rows(models)),
-          "<p class=muted>Accuracy interval: bootstrap over base scenes. “No image” is the same model answering the question with "
+        H.append(f'<div class="note">{e(sim_note)}</div>')
+    H += [h2("Overall", "Overall"), f"<p>{e(OVERALL_TEXT)}</p>", table(OVERALL_HEAD, overall_rows(models), bold=(1,)),
+          h2("Results by model and task", "By task"), table(HEAD, table_rows(models)),
+          '<p class="muted">Accuracy interval: bootstrap over base scenes. “No image” is the same model answering the question with '
           "no picture; “Gain from seeing” is the difference. “Consistent” is the share of scenes where the restyled, reworded "
           "and mirrored versions all got the same verdict, right or wrong. The reworded variant uses the same image as the base with a different question.</p>"]
     if adaptive_rows(models):
-        H += ["<h2>Breaking point (adaptive search)</h2>", f"<p>{e(ADAPT_TEXT)}</p>", table(ADAPT_HEAD, adaptive_rows(models))]
+        H += [h2("Breaking point (adaptive search)", "Breaking point"), f"<p>{e(ADAPT_TEXT)}</p>", table(ADAPT_HEAD, adaptive_rows(models))]
     if gauge_rows(items, models):
-        H += ["<h2>Gauge reading: how strict is the scoring?</h2>", table(GAUGE_HEAD, gauge_rows(items, models))]
+        H += [h2("Gauge reading: how strict is the scoring?"), table(GAUGE_HEAD, gauge_rows(items, models))]
     if prior_rows(items, models):
-        H += ["<h2>Memory versus seeing</h2>", f"<p>{e(PRIOR_TEXT)}</p>", table(PRIOR_HEAD, prior_rows(items, models))]
-    H += ["<h2>Accuracy by difficulty level</h2>", "<img class=chart src='accuracy_by_level.png'>"]
+        H += [h2("Memory versus seeing"), f"<p>{e(PRIOR_TEXT)}</p>", table(PRIOR_HEAD, prior_rows(items, models))]
+    H += [h2("Accuracy by difficulty level", "Chart"),
+          '<img class="chart" src="accuracy_by_level.png" alt="Accuracy by difficulty level, one panel per task">']
 
-    H += ["<h2>Dataset validation</h2>",
+    H += [h2("Dataset validation", "Validation"),
           "<p>Every image was checked by a second program that works the answer out again from the pixels alone. "
           "Candidates where the two disagreed were discarded before the dataset was written.</p>",
           table(["Task", "Base scenes", "Items", "Candidates rejected", "Pixel re-check agrees", "Distinct answers", "Most common answer"],
@@ -341,30 +399,36 @@ def write_html(items, models, ver, dataset: Path, out: Path, sim_note):
                   f"{r['pixel_agreement']}/{r['pixel_checks']}", str(r["distinct_answers"]),
                   f"{pct(r['most_common_answer_share'])} of scenes"] for f, r in ver["families"].items()])]
 
-    H.append("<h2>Sample tasks (one per family, easy and hard)</h2><div class=grid>")
+    H.append(h2("Sample tasks (one per family, easy and hard)", "Samples") + '<div class="grid">')
     for fam in ver["families"]:
         base = [it for it in items.values() if it.family == fam and it.variant == "base"]
         lv = sorted({it.level for it in base})
         for level in (lv[0], lv[-1]):
             it = next(i for i in base if i.level == level)
-            H.append(f"<div class=card><img src='{img(it)}'><b>{e(FAMILIES[fam].title)}</b> · level {level}<br>"
-                     f"{e(it.question.split(chr(10))[0])}<br>Answer: <span class=ok>{e(it.answer)}</span></div>")
+            H.append(item(it, f"level {level}", f'Answer: <span class="ok">{e(it.answer)}</span>'))
     H.append("</div>")
 
+    first = True
     for m in models:
         fails = []
         for fam, f in m["families"].items():
             fails += f["failures"][:2]
         if not fails:
             continue
-        H.append(f"<h2>Example failures: {e(m['name'])}</h2><div class=grid>")
+        H.append(h2(f"Example failures: {m['name']}", "Failures" if first else None) + '<div class="grid">')
+        first = False
         for r in fails:
             it = items[r["item_id"]]
-            H.append(f"<div class=card><img src='{img(it)}'><b>{e(FAMILIES[it.family].title)}</b> · level {it.level} · {e(it.variant)}<br>"
-                     f"{e(it.question.split(chr(10))[0])}<br>Expected <span class=ok>{e(it.answer)}</span>, "
-                     f"model said <span class=bad>{e(str(r['parsed']))}</span></div>")
+            H.append(item(it, f"level {it.level} · {e(it.variant)}", f'Expected <span class="ok">{e(it.answer)}</span>, '
+                          f'model said <span class="bad">{e(str(r["parsed"]))}</span>'))
         H.append("</div>")
-    (out / "index.html").write_text("\n".join(H))
+    page = ['<!doctype html>', '<html lang="en">', '<head>', '<meta charset="utf-8">',
+            '<meta name="viewport" content="width=device-width, initial-scale=1">', '<title>Breakpoint scorecard</title>',
+            '<link rel="icon" href="../favicon.svg" type="image/svg+xml">',
+            f"<style>{CSS}</style>", "</head>", "<body>",
+            '<div class="top"><a class="brand" href="/"><span class="dot"></span>BREAKPOINT</a><nav>' + "".join(nav) +
+            '<a class="app" href="/">Live app</a></nav></div>', "<main>", *H, "</main>", "</body>", "</html>"]
+    (out / "index.html").write_text("\n".join(page) + "\n")
 
 
 def main():
