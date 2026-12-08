@@ -103,19 +103,19 @@
     <button class="btn primary" id="s-new">New image</button>
   </div>
   <p class="hint" id="s-level-note" role="status"></p>
-  <div class="stage" id="s-stage" hidden>
+  <div class="stage" id="s-stage">
     <div class="frames">
-      <figure><img id="s-img" alt="Generated puzzle image"><figcaption id="s-cap"></figcaption></figure>
-      <figure id="s-mut" hidden><img id="s-mut-img" alt="Deliberately corrupted puzzle image"><figcaption id="s-mut-cap"></figcaption></figure>
+      <figure><div class="frame loading" id="s-frame"><img id="s-img" alt="Generated puzzle image"></div><figcaption id="s-cap" role="status">Loading…</figcaption></figure>
+      <figure id="s-mut" hidden><div class="frame" id="s-mut-frame"><img id="s-mut-img" alt="Deliberately corrupted puzzle image"></div><figcaption id="s-mut-cap" role="status"></figcaption></figure>
     </div>
-    <div class="side">
+    <div class="side loading" id="s-side">
       <p class="caption">Question sent to the model</p>
       <p class="question" id="s-question"></p>
       <div class="check" id="s-check" role="status"></div>
       <div class="check bad" id="s-mut-check" role="status" hidden></div>
       <div class="actions">
-        <button class="btn primary" id="s-ask">Ask the model</button>
-        <button class="btn" id="s-corrupt">Corrupt the image</button>
+        <button class="btn primary" id="s-ask" disabled>Ask the model</button>
+        <button class="btn" id="s-corrupt" disabled>Corrupt the image</button>
       </div>
       <p class="hint"><b>Ask the model</b> needs your API key in step 1. It sends the question twice: once with the image, and once with no image as a control. If the model scores the same without the picture, it was guessing. <b>Corrupt the image</b> imitates a bug in our generator, to show the checker would catch it.</p>
       <p class="error" id="s-error" role="alert" hidden></p>
@@ -138,6 +138,9 @@
     <li><span class="chip ok" aria-hidden="true">✓</span>correct</li>
     <li><span class="chip no" aria-hidden="true">×</span>wrong</li>
     <li><span class="chip err" aria-hidden="true">!</span>call failed, not counted</li>
+    <li><span class="chip wait" aria-hidden="true">·</span>being asked now</li>
+    <li><span class="chip queued" aria-hidden="true">·</span>waiting its turn</li>
+    <li><span class="chip" aria-hidden="true">–</span>stopped by you</li>
     <li>Each square is one image. Select a square to see the image and the model's full reply.</li>
   </ul>
   <p class="error" id="l-error" role="alert" hidden></p>

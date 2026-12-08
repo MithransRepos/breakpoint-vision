@@ -159,3 +159,26 @@ footer { max-width: 1120px; margin: 0 auto; padding: 24px 24px 56px; color: var(
 .legend { list-style: none; padding: 0; margin: 14px 0 0; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; font-size: 13px; color: var(--muted); }
 .legend li { display: flex; align-items: center; gap: 8px; }
 .legend .chip { display: inline-grid; place-items: center; cursor: default; }
+
+/* ---- waiting states: every wait shows a spinner and says in words what is happening ---- */
+.spin { display: inline-block; width: 14px; height: 14px; flex: none; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; vertical-align: -2px; margin-right: 8px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.btn.busy:disabled { opacity: .8; cursor: progress; }
+.frame { position: relative; border-radius: var(--r-md); background: var(--raised); aspect-ratio: 1; }
+.frame img { transition: opacity .15s; }
+.frame img:not([src]) { visibility: hidden; }
+.frame.loading img { opacity: .18; }
+.frame.loading::after { content: ""; position: absolute; inset: 0; margin: auto; width: 36px; height: 36px; border: 3px solid var(--teal); border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; }
+.side.loading .question { opacity: .35; }
+.check:empty { display: none; }
+.pill.wait { animation: pulse 1s infinite alternate; color: var(--teal); background: var(--teal-soft); }
+.chip.queued { opacity: .4; cursor: default; }
+.status.running, .status.done { padding: 10px 12px; border-radius: var(--r-sm); color: var(--text); margin: 0 0 12px; }
+.status.running { display: flex; align-items: center; border: 1px solid var(--teal); background: var(--teal-soft); }
+.status.running .spin { color: var(--teal); }
+.status.done { border: 1px solid var(--border); background: var(--raised); }
+@media (prefers-reduced-motion: reduce) {
+  .spin, .frame.loading::after { animation: none; border-right-color: currentColor; opacity: .5; }
+  .frame.loading::after { border-right-color: var(--teal); }
+  .pill.wait { animation: none; }
+}

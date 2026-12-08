@@ -43,6 +43,24 @@
     return data;
   }
 
+  // Every wait is shown the same way: a spinner and a few words saying what is happening.
+  const spinner = () => { const s = el('span', 'spin'); s.setAttribute('aria-hidden', 'true'); return s; };
+
+  function busy(btn, label) {
+    if (!btn.dataset.label) btn.dataset.label = btn.textContent;
+    btn.replaceChildren(spinner(), label);
+    btn.disabled = true;
+    btn.classList.add('busy');
+    btn.setAttribute('aria-busy', 'true');
+  }
+
+  function idle(btn) {
+    if (btn.dataset.label) { btn.textContent = btn.dataset.label; delete btn.dataset.label; }
+    btn.disabled = false;
+    btn.classList.remove('busy');
+    btn.removeAttribute('aria-busy');
+  }
+
   function showError(id, msg) {
     const box = $(id);
     box.textContent = msg || '';
@@ -109,51 +127,78 @@
   // ----------------------------------------------------------- single test
   const ref = item => ({ family: item.family, level: item.level, seed: item.seed, index: item.index });
 
+  function showItem(item) {
+    $('#s-img').src = item.image;
+    $('#s-cap').textContent = item.title + ' · level ' + item.level + ' of ' + item.max_level + ' · ' + item.id;
+    $('#s-question').textContent = item.question;
+    $('#s-check').replaceChildren(el('b', '', item.checker.agrees ? 'Verified. ' : 'Not verified. '),
+      'The generator fixed the answer as ' + item.answer + ' before drawing. The independent checker read ' +
+      item.checker.read + ' from the pixels.' +
+      (item.rejected.length ? ' ' + item.rejected.length + ' earlier candidate(s) were discarded as ambiguous.' : ''));
+  }
+
+  // While an image is being drawn the old one is dimmed under a spinner and cannot be acted on.
+  function imageLoading(on) {
+    $('#s-frame').classList.toggle('loading', on);
+    $('#s-side').classList.toggle('loading', on);
+    for (const id of ['#s-ask', '#s-corrupt'])
+      if (!$(id).classList.contains('busy')) $(id).disabled = on || !state.item;
+  }
+
   async function newImage() {
     showError('#s-error');
     const btn = $('#s-new'), request = ++state.imageRequest;
-    btn.disabled = true;
+    busy(btn, 'Drawing…');
+    imageLoading(true);
+    $('#s-cap').textContent = 'Drawing a new image…';
+    $('#s-check').replaceChildren(spinner(), 'Drawing the image and checking its answer…');
+    $('#s-mut').hidden = true;                        // nothing about the previous image stays on screen
+    $('#s-mut-check').hidden = true;
+    $('#s-results').replaceChildren();
     try {
       const item = await api('item', {
         family: $('#s-family').value, level: +$('#s-level').value, seed: state.seed, index: state.nextIndex++,
       });
       if (request !== state.imageRequest) return;     // a newer image was asked for while this one was drawn
       state.item = item;
-      $('#s-img').src = item.image;
-      $('#s-cap').textContent = item.title + ' · level ' + item.level + ' of ' + item.max_level + ' · ' + item.id;
-      $('#s-question').textContent = item.question;
-      $('#s-check').replaceChildren(el('b', '', item.checker.agrees ? 'Verified. ' : 'Not verified. '),
-        'The generator fixed the answer as ' + item.answer + ' before drawing. The independent checker read ' +
-        item.checker.read + ' from the pixels.' +
-        (item.rejected.length ? ' ' + item.rejected.length + ' earlier candidate(s) were discarded as ambiguous.' : ''));
-      $('#s-mut').hidden = true;
-      $('#s-mut-check').hidden = true;
-      $('#s-results').replaceChildren();
     } catch (e) {
       if (request !== state.imageRequest) return;
-      showError('#s-error', e.message);
+      showError('#s-error', e.message + (state.item ? ' The previous image is shown again.' : ''));
     }
-    $('#s-stage').hidden = false;
-    btn.disabled = false;
+    if (state.item) showItem(state.item);
+    else { $('#s-cap').textContent = 'No image yet.'; $('#s-check').replaceChildren(); }
+    imageLoading(false);
+    idle(btn);
   }
 
   async function corrupt() {
     if (!state.item) return;
     showError('#s-error');
-    const btn = $('#s-corrupt'), item = state.item;
-    btn.disabled = true;
+    const btn = $('#s-corrupt'), item = state.item, request = state.imageRequest;
+    const current = () => state.item === item && request === state.imageRequest;
+    const frame = $('#s-mut-frame'), check = $('#s-mut-check');
+    busy(btn, 'Corrupting…');
+    $('#s-mut-img').removeAttribute('src');           // the place where the result will appear, shown at once
+    frame.classList.add('loading');
+    $('#s-mut-cap').textContent = 'Corrupting the image…';
+    $('#s-mut').hidden = false;
+    check.replaceChildren(spinner(), 'Running the checker on the corrupted image…');
+    check.hidden = false;
     try {
       const m = await api('mutate', ref(item));
-      if (state.item !== item) return;                // a new image arrived while this one was being corrupted
+      if (!current()) return;                         // a new image was asked for while this one was being corrupted
       $('#s-mut-img').src = m.image;
       $('#s-mut-cap').textContent = 'Corrupted on purpose: ' + m.what;
-      $('#s-mut').hidden = false;
-      const c = $('#s-mut-check');
-      c.replaceChildren(el('b', '', m.caught ? 'Caught. ' : 'Missed. '),
+      check.replaceChildren(el('b', '', m.caught ? 'Caught. ' : 'Missed. '),
         'The label still says ' + m.label + ', but the checker read ' + m.checker_read + ' from the corrupted image' +
         (m.caught ? ', so this image would be thrown away.' : '.'));
-      c.hidden = false;
-    } catch (e) { showError('#s-error', e.message); } finally { btn.disabled = false; }
+    } catch (e) {
+      if (current()) { showError('#s-error', e.message); $('#s-mut').hidden = true; check.hidden = true; }
+    } finally {
+      frame.classList.remove('loading');
+      idle(btn);
+      btn.disabled = $('#s-frame').classList.contains('loading');
+    }
   }
 
   function fillRow(row, label, r) {
@@ -176,15 +221,21 @@
     showError('#s-error');
     const models = modelsOrComplain('#s-error');
     if (!models) return;
-    const btn = $('#s-ask'), item = state.item, jobs = [];
-    btn.disabled = true;
+    const btn = $('#s-ask'), item = state.item, jobs = [], started = Date.now();
+    const locked = ['#s-new', '#s-family', '#s-level', '#try'].map(id => $(id));
+    busy(btn, 'Asking…');
+    locked.forEach(c => { c.disabled = true; });      // the picture cannot change under a pending answer
     $('#s-results').replaceChildren();
+    const clock = setInterval(() => {                 // a live timer, so a slow model never looks frozen
+      const secs = Math.round((Date.now() - started) / 1000);
+      document.querySelectorAll('#s-results .pill.wait').forEach(p => { p.textContent = 'asking · ' + secs + ' s'; });
+    }, 1000);
     for (const m of models) {
       const card = el('div', 'res');
       card.append(title(m));
       for (const [mode, label] of [['image', 'With image'], ['blind', 'No image']]) {
         const row = el('div', 'row');
-        row.append(el('span', 'mode', label), el('span', 'pill wait', 'asking'));
+        row.append(el('span', 'mode', label), el('span', 'pill wait', 'asking · 0 s'));
         card.append(row);
         jobs.push(api('ask', { ...ref(item), mode, ...m.request })
           .then(r => fillRow(row, label, r), e => fillRow(row, label, { error: e.message })));
@@ -195,7 +246,9 @@
       $('#s-results').append(card);
     }
     await Promise.all(jobs);
-    btn.disabled = false;
+    clearInterval(clock);
+    locked.forEach(c => { c.disabled = false; });
+    idle(btn);
   }
 
   // --------------------------------------------------------- breaking point
@@ -223,14 +276,20 @@
     $('#l-detail').hidden = false;
   }
 
+  function setStatus(status, text, running) {
+    status.className = 'status ' + (running ? 'running' : 'done');
+    status.replaceChildren(...(running ? [spinner()] : []), text);
+  }
+
+  function stopChip(chip, level, n) {                 // cancelled by Stop: neither an answer nor a failure
+    chip.className = 'chip';
+    chip.textContent = '–';
+    chip.title = 'Stopped before the model answered.';
+    chip.setAttribute('aria-label', 'Level ' + level + ', image ' + n + ': stopped');
+  }
+
   function finishChip(chip, r, level, n) {
-    if (r.stopped) {                                  // cancelled by Stop: neither an answer nor a failure
-      chip.className = 'chip';
-      chip.textContent = '–';
-      chip.title = 'Stopped before the model answered.';
-      chip.setAttribute('aria-label', 'Level ' + level + ', image ' + n + ': stopped');
-      return;
-    }
+    if (r.stopped) { stopChip(chip, level, n); return; }
     const what = r.error ? 'call failed' : r.correct ? 'correct' : 'wrong';
     chip.className = 'chip ' + (r.error ? 'err' : r.correct ? 'ok' : 'no');
     chip.textContent = r.error ? '!' : r.correct ? '✓' : '×';
@@ -244,16 +303,24 @@
     const maxMisses = state.meta.rule.stop_after_failed_levels;
     let passed = 0, misses = 0, topPassed = false, failedAny = false;
     for (let level = 1; level <= fam.max_level && misses < maxMisses && !state.stopAsked; level++) {
-      status.textContent = 'Testing level ' + level + ' of ' + fam.max_level + '…';
       const row = el('div', 'lv'), chips = el('div', 'chips'), verdict = el('span', 'verdict');
       row.append(el('span', 'n', 'L' + level), chips, verdict);
       rows.append(row);
       const results = [];
-      const tasks = Array.from({ length: batch }, (_, i) => async () => {
-        const chip = el('button', 'chip wait', '·');
+      let answered = 0;
+      const progress = () => setStatus(status, 'Testing level ' + level + ' of ' + fam.max_level + ' · ' +
+        answered + ' of ' + batch + ' images answered', true);
+      progress();
+      const chipEls = Array.from({ length: batch }, (_, i) => {      // every square of the level is visible from the start
+        const chip = el('button', 'chip queued', '·');
         chip.type = 'button'; chip.disabled = true;
-        chip.setAttribute('aria-label', 'Level ' + level + ', image ' + (i + 1) + ': asking');
+        chip.setAttribute('aria-label', 'Level ' + level + ', image ' + (i + 1) + ': waiting its turn');
         chips.append(chip);
+        return chip;
+      });
+      const tasks = chipEls.map((chip, i) => async () => {
+        chip.className = 'chip wait';
+        chip.setAttribute('aria-label', 'Level ' + level + ', image ' + (i + 1) + ': being asked');
         let r;
         try {
           r = await api('ask', { family: fam.name, level, seed, index: level * 1000 + i,
@@ -262,14 +329,19 @@
         r.model = m.letter + ' · ' + m.name;
         results[i] = r;
         finishChip(chip, r, level, i + 1);
+        if (!state.stopAsked) { answered++; progress(); }
       });
       await pool(tasks, PARALLEL_CALLS);
-      if (state.stopAsked) { verdict.textContent = 'stopped'; break; }
+      if (state.stopAsked) {
+        chipEls.forEach((chip, i) => { if (chip.classList.contains('queued')) stopChip(chip, level, i + 1); });
+        verdict.textContent = 'stopped';
+        break;
+      }
       const valid = results.filter(r => r && !r.error);
       if (!valid.length) {
         const first = results.find(r => r && r.error);
         verdict.textContent = 'error';
-        status.textContent = 'Stopped at level ' + level + ': every call failed. ' + (first ? first.error : '');
+        setStatus(status, 'Stopped at level ' + level + ': every call failed. ' + (first ? first.error : ''), false);
         return;
       }
       const correct = valid.filter(r => r.correct).length;
@@ -281,11 +353,11 @@
       topPassed = ok && level === fam.max_level;
       big.textContent = passed;
     }
-    status.textContent = state.stopAsked ? 'Stopped by you. Highest level passed so far: ' + passed + '.'
-      : topPassed && !failedAny ? 'Passed every level. This model did not break on this task.'
-      : topPassed ? 'Reached the top: level ' + passed + ' passed, but at least one lower level failed on the way.'
-      : passed === 0 ? 'Breaking point found: the model does not pass even level 1 of this task.'
-      : 'Breaking point found: the model passes up to level ' + passed + ' and fails beyond it.';
+    setStatus(status, state.stopAsked ? 'Stopped by you. Highest level passed so far: ' + passed + '.'
+      : topPassed && !failedAny ? 'Finished. Passed every level: this model did not break on this task.'
+      : topPassed ? 'Finished. Reached the top: level ' + passed + ' passed, but at least one lower level failed on the way.'
+      : passed === 0 ? 'Finished. Breaking point found: the model does not pass even level 1 of this task.'
+      : 'Finished. Breaking point found: the model passes up to level ' + passed + ' and fails beyond it.', false);
   }
 
   async function runLadder() {
@@ -298,18 +370,22 @@
     const stop = $('#l-stop');
     state.ladderRunning = true; state.stopAsked = false; state.abort = new AbortController();
     stop.textContent = 'Stop'; stop.disabled = false; stop.hidden = false;
-    $('#l-start').disabled = true; $('#l-detail').hidden = true;
+    const locked = [$('#l-family'), $('#l-batch')];
+    busy($('#l-start'), 'Running…'); $('#l-detail').hidden = true;
+    locked.forEach(c => { c.disabled = true; });
     $('#l-cols').replaceChildren();
     await Promise.all(models.map(m => {
-      const col = el('div', 'col'), big = el('div', 'big'), status = el('p', 'status', 'Starting…');
+      const col = el('div', 'col'), big = el('div', 'big'), status = el('p', 'status');
       status.setAttribute('role', 'status');
+      setStatus(status, 'Starting…', true);
       big.append(el('b', '', '0'), el('span', '', 'highest level passed, of ' + fam.max_level));
-      col.append(title(m), big, el('div', 'rows'), status);
+      col.append(title(m), big, status, el('div', 'rows'));   // progress sits above the rows, where it is seen
       $('#l-cols').append(col);
-      return climb(m, fam, batch, seed, col).catch(e => { status.textContent = e.message; });
+      return climb(m, fam, batch, seed, col).catch(e => setStatus(status, e.message, false));
     }));
     state.ladderRunning = false;
-    $('#l-start').disabled = false; stop.hidden = true;
+    idle($('#l-start')); stop.hidden = true;
+    locked.forEach(c => { c.disabled = false; });
   }
 
   function ladderHint() {
@@ -321,7 +397,22 @@
 
   // ------------------------------------------------------------------- init
   async function init() {
-    try { state.meta = await api('meta'); } catch (e) { showError('#s-error', e.message); $('#s-stage').hidden = false; return; }
+    // Until the server has described the tasks and providers, the menus say so and nothing can be started.
+    const menus = [$('#s-family'), $('#l-family'), ...document.querySelectorAll('.slot .provider')];
+    const starters = [$('#s-new'), $('#l-start'), $('#try')];
+    menus.forEach(m => { m.replaceChildren(new Option('Loading…', '')); m.disabled = true; });
+    starters.forEach(b => { b.disabled = true; });
+    $('#s-check').replaceChildren(spinner(), 'Connecting to the server…');
+    try { state.meta = await api('meta'); } catch (e) {
+      showError('#s-error', e.message + ' Reload the page to try again.');
+      menus.forEach(m => m.replaceChildren(new Option('Unavailable', '')));
+      $('#s-cap').textContent = 'No image yet.';
+      $('#s-check').replaceChildren();
+      imageLoading(false);
+      return;
+    }
+    menus.forEach(m => { m.replaceChildren(); m.disabled = false; });
+    starters.forEach(b => { b.disabled = false; });
     for (const sel of [$('#s-family'), $('#l-family')])
       for (const f of state.meta.families) sel.append(new Option(f.title, f.name));
     document.querySelectorAll('.slot').forEach(slot => {
@@ -349,10 +440,14 @@
     lvl.addEventListener('input', syncLevel);
     lvl.addEventListener('change', newImage);
     $('#s-new').addEventListener('click', newImage);
-    $('#try').addEventListener('click', async () => {     // one click: a fresh image and the checker at work
+    $('#try').addEventListener('click', async e => {      // one click: a fresh image and the checker at work
+      const btn = e.currentTarget;
       $('#single').scrollIntoView();
+      busy(btn, 'Drawing an image…');
       await newImage();
+      busy(btn, 'Corrupting it…');
       await corrupt();
+      idle(btn);
     });
     $('#s-ask').addEventListener('click', askModels);
     $('#s-corrupt').addEventListener('click', corrupt);
