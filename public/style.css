@@ -207,3 +207,20 @@ footer { max-width: 1120px; margin: 0 auto; padding: 24px 24px 56px; color: var(
 .chip:not(:disabled) { transition: transform .1s, box-shadow .1s; }
 .chip:not(:disabled):hover { transform: scale(1.15); box-shadow: 0 0 0 2px var(--border-soft); }
 @media (prefers-reduced-motion: reduce) { .chip:not(:disabled):hover { transform: none; } }
+
+/* ---- a missing key or model id is reported at the field that needs it ---- */
+.slot-error { margin: -6px 0 0; padding: 10px 12px; border-radius: var(--r-sm); background: var(--red-soft); border: 1px solid var(--red); color: #ffd0c8; font-size: 13px; }
+.slot.off > .slot-error { display: none; }
+input[aria-invalid=true] { border-color: var(--red); }
+.sub b { color: var(--text); font-weight: 600; }
+
+/* ---- the page scrolls to what changed; these stop clear of the sticky header ---- */
+#s-stage, #s-mut, #s-results, #l-detail, #ladder .controls, .slot { scroll-margin: 76px 0 16px; }
+.recorded-note { margin-top: 16px; padding: 12px 14px; border-radius: var(--r-sm); border: 1px solid var(--blue); background: rgba(79, 140, 255, .1); font-size: 14px; }
+.ladders:empty { margin-top: 0; }
+.detail .frame { align-self: start; }
+@media (max-width: 760px) {
+  .side { display: flex; flex-direction: column; }
+  .side .check { order: -1; }                       /* on a phone the checker's verdict sits right under the images */
+  .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; font-size: 12px; }
+}

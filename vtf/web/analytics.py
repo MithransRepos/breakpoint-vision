@@ -50,6 +50,7 @@ EVENTS: dict[str, dict] = {
     "ladder_finished": dict(provider=_provider, model=_model, family=_family, batch=_small,
                             outcome=_outcome, breaking_point=_small),
     "square_opened": {},
+    "replay_started": dict(family=_family),
     "link_clicked": dict(target=lambda v: v in LINKS),
 }
 

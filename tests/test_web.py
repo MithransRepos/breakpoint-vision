@@ -120,6 +120,23 @@ class Items(unittest.TestCase):
         self.assertNotIn("scene", a)
         self.assertEqual((a["seed"], a["index"]), (7, 0))
 
+    def test_recorded_run_is_redrawn_from_its_seed(self):
+        """The page replays public/recorded.json and asks for an image only when a square is opened."""
+        from vtf.recorded import DEFAULT_MODELS, build
+        root = Path(__file__).parent.parent
+        rec = json.loads((root / "public" / "recorded.json").read_text())
+        self.assertEqual(rec, build(DEFAULT_MODELS, root / "runs"))          # the file matches the saved runs
+        app, _ = make_app()
+        for family in ("bar_chart", "gauge_read", "line_intersections"):
+            for run in rec["tasks"][family]:
+                level = run["levels"][-1]
+                for index, answer, _said, _correct in level["replies"][:2]:
+                    ref = dict(family=family, level=level["level"], seed=rec["seed"], index=index)
+                    status, item = post(app, "item", dict(ref, recorded=True))
+                    self.assertEqual((status, item["answer"]), (200, answer), ref)
+                    self.assertNotEqual(item["sha256"], post(app, "item", ref)[1]["sha256"])   # not the live stream
+        self.assertEqual(post(app, "item", dict(ITEM, recorded="yes"))[0], 400)
+
     def test_corrupted_image_is_caught(self):
         app, _ = make_app()
         status, m = post(app, "mutate", ITEM)

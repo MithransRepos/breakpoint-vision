@@ -26,6 +26,8 @@
     stopAsked: false,
     abort: null,         // cancels the ladder's calls that are still in flight when Stop is pressed
     imageRequest: 0,     // counts single-test image requests, so a slow old reply cannot replace a newer one
+    detailRequest: 0,    // the same for the image opened from a square
+    recorded: null,      // the recorded run (recorded.json), loaded the first time it is played
   };
 
   async function api(route, body, signal) {
@@ -92,6 +94,7 @@
       pick.dataset.provider = p.name;
       $('.key', slot).value = '';                     // a key for one provider must never reach another
       $('.base-url', slot).value = '';
+      clearSlotError(slot);
     }
     const typed = !p.models.length || pick.value === OTHER;
     $('.f-pick', slot).hidden = !p.models.length;
@@ -101,16 +104,27 @@
     $('.slot-note', slot).textContent = p.note + (typed && p.models.length ? OTHER_NOTE : '');
   }
 
-  function readModels() {
-    const out = [];
+  // A missing key, model id or base URL is reported in step 1, under the field that needs it.
+  function clearSlotError(slot) {
+    $('.slot-error', slot).hidden = true;
+    slot.querySelectorAll('[aria-invalid]').forEach(f => f.removeAttribute('aria-invalid'));
+  }
+
+  function missing(slot, field, short, message) {
+    return Object.assign(new Error(message), { slot, field, short });
+  }
+
+  function readModels(action) {
+    const out = [], again = ', then press ' + action + ' again.';
     document.querySelectorAll('.slot').forEach((slot, i) => {
       if (slot.classList.contains('off')) return;
       const p = provider($('.provider', slot).value), letter = 'AB'[i];
       const id = $('.f-id', slot).hidden ? $('.model-pick', slot).value : $('.model-id', slot).value.trim();
       const key = $('.key', slot).value.trim(), baseUrl = $('.base-url', slot).value.trim();
-      if (!id) throw new Error('Model ' + letter + ': enter a model id.');
-      if (!key) throw new Error('Model ' + letter + ': paste your ' + p.label + ' API key in step 1 to ask a model.');
-      if (p.needs_base_url && !baseUrl) throw new Error('Model ' + letter + ': enter the base URL.');
+      if (p.needs_base_url && !baseUrl)
+        throw missing(slot, '.base-url', 'a base URL', 'Enter the endpoint\'s base URL here' + again);
+      if (!id) throw missing(slot, '.model-id', 'a model id', 'Type the model id here' + again);
+      if (!key) throw missing(slot, '.key', 'an API key', 'Paste your ' + p.label + ' API key here' + again);
       const request = { model: { provider: p.name, id }, key };
       if (p.needs_base_url) request.model.base_url = baseUrl;
       out.push({ letter, name: id, request });
@@ -118,12 +132,19 @@
     return out;
   }
 
-  function modelsOrComplain(errorBox) {
-    try { return readModels(); } catch (e) {
-      showError(errorBox, e.message);
-      $('#models').scrollIntoView();
-      const empty = [...document.querySelectorAll('.slot:not(.off) .key')].find(k => !k.value.trim());
-      if (empty) empty.focus({ preventScroll: true });
+  function modelsOrComplain(errorBox, action) {
+    document.querySelectorAll('.slot').forEach(clearSlotError);
+    try { return readModels(action); } catch (e) {
+      if (!e.slot) throw e;
+      const field = $(e.field, e.slot), box = $('.slot-error', e.slot);
+      box.textContent = e.message;
+      field.closest('label').after(box);              // directly under the field it is about
+      box.hidden = false;
+      field.setAttribute('aria-invalid', 'true');
+      showError(errorBox, 'Nothing was sent: Model ' + 'AB'[e.slot.dataset.slot] + ' in step 1 still needs ' + e.short +
+        '. The field is marked there.');
+      e.slot.scrollIntoView({ block: 'center' });
+      field.focus({ preventScroll: true });
       return null;
     }
   }
@@ -195,7 +216,7 @@
     idle(btn);
   }
 
-  async function corrupt() {
+  async function corrupt(reveal) {
     if (!state.item) return;
     showError('#s-error');
     const btn = $('#s-corrupt'), item = state.item, request = state.imageRequest;
@@ -218,6 +239,7 @@
         verdictHead(m.caught ? 'Caught' : 'Missed', [['Label says', m.label], ['Checker read', m.checker_read]]),
         el('p', '', m.caught ? 'The label no longer matches the corrupted picture, so this image would be thrown away.'
           : 'The checker did not notice the change in the corrupted picture.'));
+      if (reveal) check.scrollIntoView({ block: 'nearest' });   // the outcome is on screen, wherever the button was
     } catch (e) {
       if (current()) { showError('#s-error', e.message); $('#s-mut').hidden = true; check.hidden = true; }
     } finally {
@@ -245,7 +267,7 @@
   async function askModels() {
     if (!state.item) return;
     showError('#s-error');
-    const models = modelsOrComplain('#s-error');
+    const models = modelsOrComplain('#s-error', 'Ask the model');
     if (!models) return;
     const btn = $('#s-ask'), item = state.item, jobs = [], started = Date.now();
     const locked = ['#s-new', '#s-family', '#s-level', '#try'].map(id => $(id));
@@ -285,6 +307,7 @@
       }));
       $('#s-results').append(card);
     }
+    $('#s-results').scrollIntoView({ block: 'nearest' });
     await Promise.all(jobs);
     clearInterval(clock);
     locked.forEach(c => { c.disabled = false; });
@@ -304,16 +327,35 @@
     return asked > 0 && correct / asked >= Math.max(rule.threshold, chance + rule.margin_over_chance);
   }
 
-  function showDetail(chip, r) {
+  // `reveal` scrolls the panel into view: a square can be far above it, most of all on a phone.
+  // A square of the recorded run has no image yet: the server draws it again from the recorded seed.
+  async function showDetail(chip, r, reveal) {
+    const request = ++state.detailRequest, frame = $('#d-frame');
     document.querySelectorAll('.chip.sel').forEach(c => c.classList.remove('sel'));
     chip.classList.add('sel');
-    $('#d-img').src = r.item.image;
     $('#d-title').textContent = r.model + ' · ' + r.item.title + ' · level ' + r.item.level + ' · ' + r.item.id;
-    $('#d-question').textContent = r.item.question;
     $('#d-verdict').textContent = r.error ? 'The call failed, so this image is not counted.'
       : 'Expected ' + r.item.answer + '. The model said ' + said(r) + ', which is ' + (r.correct ? 'correct.' : 'wrong.');
     $('#d-reply').textContent = r.error || r.reply;
     $('#l-detail').hidden = false;
+    if (reveal) $('#l-detail').scrollIntoView({ block: 'nearest' });
+    if (r.ref && !r.item.image) {
+      $('#d-img').removeAttribute('src');
+      frame.classList.add('loading');
+      $('#d-question').replaceChildren(spinner(), 'Drawing this image again from the recorded seed…');
+      try {
+        const item = await api('item', r.ref);
+        Object.assign(r.item, { image: item.image, question: item.question, changed: item.answer !== r.item.answer });
+      } catch (e) {
+        if (request === state.detailRequest) { frame.classList.remove('loading'); $('#d-question').textContent = e.message; }
+        return;
+      }
+      if (request !== state.detailRequest) return;    // another square was opened while this image was drawn
+    }
+    frame.classList.remove('loading');
+    $('#d-img').src = r.item.image;
+    $('#d-question').textContent = r.item.question +
+      (r.item.changed ? '\n\nNote: the generator has changed since this run, so this picture may differ from the one the model saw.' : '');
   }
 
   function setStatus(status, text, running) {
@@ -335,7 +377,51 @@
     chip.textContent = r.error ? '!' : r.correct ? '✓' : '×';
     chip.title = r.error ? r.error : 'Expected ' + r.item.answer + ', model said ' + said(r);
     chip.setAttribute('aria-label', 'Level ' + level + ', image ' + n + ': ' + what + '. ' + chip.title);
-    if (r.item) { chip.disabled = false; chip.addEventListener('click', () => { showDetail(chip, r); track('square_opened'); }); }
+    if (r.item) { chip.disabled = false; chip.addEventListener('click', () => { showDetail(chip, r, true); track('square_opened'); }); }
+  }
+
+  // One model's column: its name, the big number, the progress line and the rows of squares.
+  function addColumn(m, fam, tap) {
+    const col = el('div', 'col'), big = el('div', 'big'), status = el('p', 'status');
+    status.setAttribute('role', 'status');
+    setStatus(status, 'Starting…', true);
+    big.append(el('b', '', '0'), el('span', '', 'highest level passed, of ' + fam.max_level));
+    col.append(title(m), big, status, el('p', 'tap', tap), el('div', 'rows'));   // progress sits above the rows, where it is seen
+    $('#l-cols').append(col);
+    return col;
+  }
+
+  function addLevel(rows, level, batch) {             // every square of the level is visible from the start
+    const row = el('div', 'lv'), chips = el('div', 'chips'), verdict = el('span', 'verdict');
+    row.append(el('span', 'n', 'L' + level), chips, verdict);
+    rows.append(row);
+    const chipEls = Array.from({ length: batch }, (_, i) => {
+      const chip = el('button', 'chip queued', '·');
+      chip.type = 'button'; chip.disabled = true;
+      chip.setAttribute('aria-label', 'Level ' + level + ', image ' + (i + 1) + ': waiting its turn');
+      chips.append(chip);
+      return chip;
+    });
+    return { chipEls, verdict };
+  }
+
+  function finalStatus(status, passed, topPassed, failedAny) {
+    setStatus(status, state.stopAsked ? 'Stopped by you. Highest level passed so far: ' + passed + '.'
+      : topPassed && !failedAny ? 'Finished. Passed every level: this model did not break on this task.'
+      : topPassed ? 'Finished. Reached the top: level ' + passed + ' passed, but at least one lower level failed on the way.'
+      : passed === 0 ? 'Finished. Breaking point found: the model does not pass even level 1 of this task.'
+      : 'Finished. Breaking point found: the model passes up to level ' + passed + ' and fails beyond it.', false);
+  }
+
+  // Show a failure without being asked: the first wrong image above the highest level passed.
+  // A square the visitor already opened, or the other model's failure, is left in place.
+  function openExample(wrong, passed, status) {
+    wrong.sort((a, b) => a.level - b.level || a.index - b.index);
+    const example = wrong.find(w => w.level > passed) || wrong[0];
+    if (example && !state.stopAsked && $('#l-detail').hidden) {
+      showDetail(example.chip, example.r);
+      status.append(' The first image it got wrong at level ' + example.level + ' is shown below.');
+    }
   }
 
   async function climb(m, fam, batch, seed, col) {
@@ -344,21 +430,12 @@
     let passed = 0, misses = 0, topPassed = false, failedAny = false;
     const wrong = [];                                 // every image the model got wrong, in the order asked
     for (let level = 1; level <= fam.max_level && misses < maxMisses && !state.stopAsked; level++) {
-      const row = el('div', 'lv'), chips = el('div', 'chips'), verdict = el('span', 'verdict');
-      row.append(el('span', 'n', 'L' + level), chips, verdict);
-      rows.append(row);
+      const { chipEls, verdict } = addLevel(rows, level, batch);
       const results = [];
       let answered = 0;
       const progress = () => setStatus(status, 'Testing level ' + level + ' of ' + fam.max_level + ' · ' +
         answered + ' of ' + batch + ' images answered', true);
       progress();
-      const chipEls = Array.from({ length: batch }, (_, i) => {      // every square of the level is visible from the start
-        const chip = el('button', 'chip queued', '·');
-        chip.type = 'button'; chip.disabled = true;
-        chip.setAttribute('aria-label', 'Level ' + level + ', image ' + (i + 1) + ': waiting its turn');
-        chips.append(chip);
-        return chip;
-      });
       const tasks = chipEls.map((chip, i) => async () => {
         chip.className = 'chip wait';
         chip.setAttribute('aria-label', 'Level ' + level + ', image ' + (i + 1) + ': being asked');
@@ -395,52 +472,117 @@
       topPassed = ok && level === fam.max_level;
       big.textContent = passed;
     }
-    setStatus(status, state.stopAsked ? 'Stopped by you. Highest level passed so far: ' + passed + '.'
-      : topPassed && !failedAny ? 'Finished. Passed every level: this model did not break on this task.'
-      : topPassed ? 'Finished. Reached the top: level ' + passed + ' passed, but at least one lower level failed on the way.'
-      : passed === 0 ? 'Finished. Breaking point found: the model does not pass even level 1 of this task.'
-      : 'Finished. Breaking point found: the model passes up to level ' + passed + ' and fails beyond it.', false);
-    // Show a failure without being asked: the first wrong image above the highest level passed.
-    // A square the visitor already opened, or the other model's failure, is left in place.
-    wrong.sort((a, b) => a.level - b.level || a.index - b.index);
-    const example = wrong.find(w => w.level > passed) || wrong[0];
-    if (example && !state.stopAsked && $('#l-detail').hidden) {
-      showDetail(example.chip, example.r);
-      status.append(' The first image it got wrong at level ' + example.level + ' is shown below.');
-    }
+    finalStatus(status, passed, topPassed, failedAny);
+    openExample(wrong, passed, status);
     return { outcome: state.stopAsked ? 'stopped' : topPassed ? 'top' : 'finished', passed };
   }
 
   async function runLadder() {
     if (state.ladderRunning) return;
     showError('#l-error');
-    const models = modelsOrComplain('#l-error');
+    const models = modelsOrComplain('#l-error', 'Find breaking point');
     if (!models) return;
     const fam = family($('#l-family').value), batch = +$('#l-batch').value;
     const seed = newSeed();                           // every run draws images nobody has seen before
-    const stop = $('#l-stop');
-    state.ladderRunning = true; state.stopAsked = false; state.abort = new AbortController();
-    stop.textContent = 'Stop'; stop.disabled = false; stop.hidden = false;
-    const locked = [$('#l-family'), $('#l-batch')];
-    busy($('#l-start'), 'Running…'); $('#l-detail').hidden = true;
-    locked.forEach(c => { c.disabled = true; });
+    const finish = ladderStarted($('#l-start'), 'Running…');
     track('ladder_started', { family: fam.name, batch, models: models.length });
-    $('#l-cols').replaceChildren();
     await Promise.all(models.map(m => {
-      const col = el('div', 'col'), big = el('div', 'big'), status = el('p', 'status');
-      status.setAttribute('role', 'status');
-      setStatus(status, 'Starting…', true);
-      big.append(el('b', '', '0'), el('span', '', 'highest level passed, of ' + fam.max_level));
-      col.append(title(m), big, status, el('p', 'tap', 'Click any square to see that image and what the model said.'), el('div', 'rows'));   // progress sits above the rows, where it is seen
-      $('#l-cols').append(col);
+      const col = addColumn(m, fam, 'Click any square to see that image and what the model said.');
       return climb(m, fam, batch, seed, col).then(done => track('ladder_finished', {
         provider: m.request.model.provider, model: m.name, family: fam.name, batch,
         outcome: done.outcome, breaking_point: done.passed,
-      }), e => setStatus(status, e.message, false));
+      }), e => setStatus($('.status', col), e.message, false));
     }));
-    state.ladderRunning = false;
-    idle($('#l-start')); stop.hidden = true;
-    locked.forEach(c => { c.disabled = false; });
+    finish();
+  }
+
+  // What a live run and a recorded one share: one at a time, Stop on show, the controls locked, the
+  // old result cleared, and the page moved so the controls and the new result are both on screen.
+  function ladderStarted(btn, label, note) {
+    const stop = $('#l-stop'), others = ['#l-start', '#l-replay', '#watch', '#l-family', '#l-batch'].map(id => $(id)).filter(c => c !== btn);
+    state.ladderRunning = true; state.stopAsked = false; state.abort = new AbortController();
+    stop.textContent = 'Stop'; stop.disabled = false; stop.hidden = false;
+    busy(btn, label);
+    others.forEach(c => { c.disabled = true; });
+    $('#l-detail').hidden = true;
+    $('#l-cols').replaceChildren();
+    $('#l-note').textContent = note || '';
+    $('#l-note').hidden = !note;
+    $('#ladder .controls').scrollIntoView();
+    return () => {
+      state.ladderRunning = false;
+      idle(btn); stop.hidden = true;
+      others.forEach(c => { c.disabled = false; });
+      if (!$('#l-detail').hidden) $('#l-detail').scrollIntoView({ block: 'nearest' });   // "shown below" is on screen
+    };
+  }
+
+  // -------------------------------------------------------- recorded run
+  // Without a key a visitor can still watch a model break: the run behind the scorecard is replayed
+  // square by square. Nothing is asked of any model. An opened square's image is drawn again by the
+  // server from the recorded seed.
+  const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+  async function replay(m, fam, run, rec, col) {
+    const big = $('.big b', col), status = $('.status', col), rows = $('.rows', col);
+    let passed = 0, failedAny = false, topPassed = false;
+    const wrong = [];
+    for (const lv of run.levels) {
+      if (state.stopAsked) break;
+      const { chipEls, verdict } = addLevel(rows, lv.level, lv.replies.length);
+      setStatus(status, 'Replaying level ' + lv.level + ' of ' + fam.max_level, true);
+      for (const [i, [index, answer, parsed, correct]] of lv.replies.entries()) {
+        chipEls[i].className = 'chip wait';
+        await pause(60);
+        if (state.stopAsked) break;
+        const r = { correct, parsed, model: m.letter + ' · ' + m.name + ' · recorded',
+          reply: 'The recorded run kept the model\'s final answer, not its full reply.',
+          ref: { family: fam.name, level: lv.level, seed: rec.seed, index, recorded: true },
+          item: { answer, level: lv.level, title: fam.title,
+            id: fam.name + '-L' + String(lv.level).padStart(2, '0') + '-' + String(index).padStart(3, '0') } };
+        finishChip(chipEls[i], r, lv.level, i + 1);
+        if (!correct) wrong.push({ level: lv.level, index: i, chip: chipEls[i], r });
+      }
+      if (state.stopAsked) {
+        chipEls.forEach((chip, i) => { if (chip.disabled) stopChip(chip, lv.level, i + 1); });
+        verdict.textContent = 'stopped';
+        break;
+      }
+      verdict.textContent = lv.replies.filter(r => r[3]).length + '/' + lv.replies.length + (lv.passed ? ' pass' : ' fail');
+      verdict.classList.add(lv.passed ? 'pass' : 'fail');
+      if (lv.passed) passed = lv.level; else failedAny = true;
+      topPassed = lv.passed && lv.level === fam.max_level;
+      big.textContent = passed;
+      await pause(200);
+    }
+    finalStatus(status, passed, topPassed, failedAny);
+    openExample(wrong, passed, status);
+  }
+
+  async function playRecorded() {
+    if (state.ladderRunning) return;
+    showError('#l-error');
+    const fam = family($('#l-family').value);
+    const finish = ladderStarted($('#l-replay'), 'Replaying…', 'Loading the recorded run…');
+    track('replay_started', { family: fam.name });
+    try {
+      if (!state.recorded) {
+        const res = await fetch('recorded.json');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        state.recorded = await res.json();
+      }
+      const rec = state.recorded;
+      $('#l-note').textContent = 'Recorded run, the one behind the full scorecard: two Gemini models on the same images, ' +
+        rec.batch + ' per level. No model is being asked and no key is used. To test a model yourself, add a key in step 1.';
+      await Promise.all(rec.tasks[fam.name].map((run, i) => {
+        const m = { letter: 'AB'[i], name: rec.models[i] };
+        return replay(m, fam, run, rec, addColumn(m, fam, 'Recorded run. Click any square to see that image and the model\'s answer.'));
+      }));
+    } catch (e) {
+      $('#l-note').hidden = true;
+      showError('#l-error', 'The recorded run could not be loaded. Check your connection and try again.');
+    }
+    finish();
   }
 
   function ladderHint() {
@@ -454,7 +596,7 @@
   async function init() {
     // Until the server has described the tasks and providers, the menus say so and nothing can be started.
     const menus = [$('#s-family'), $('#l-family'), ...document.querySelectorAll('.slot .provider')];
-    const starters = [$('#s-new'), $('#l-start'), $('#try')];
+    const starters = [$('#s-new'), $('#l-start'), $('#l-replay'), $('#try'), $('#watch')];
     menus.forEach(m => { m.replaceChildren(new Option('Loading…', '')); m.disabled = true; });
     starters.forEach(b => { b.disabled = true; });
     $('#s-check').replaceChildren(spinner(), 'Connecting to the server…');
@@ -482,6 +624,7 @@
     });
     $('#use-b').addEventListener('change', e => {
       $('.slot[data-slot="1"]').classList.toggle('off', !e.target.checked);
+      clearSlotError($('.slot[data-slot="1"]'));
       track('compare_toggled', { on: e.target.checked });
     });
     const opened = { narrow: window.innerWidth < 760 };
@@ -509,16 +652,20 @@
     $('#try').addEventListener('click', async e => {      // one click: a fresh image and the checker at work
       const btn = e.currentTarget;
       track('try_clicked');
-      $('#single').scrollIntoView();
+      $('#s-stage').scrollIntoView();                 // the image, not the section heading
       busy(btn, 'Drawing an image…');
       await newImage();
       busy(btn, 'Corrupting it…');
       await corrupt();
+      $('#s-mut').scrollIntoView();                   // the corrupted image with the checker's verdict under it
       idle(btn);
     });
     $('#s-ask').addEventListener('click', askModels);
-    $('#s-corrupt').addEventListener('click', corrupt);
+    $('#s-corrupt').addEventListener('click', () => corrupt(true));
     $('#l-start').addEventListener('click', runLadder);
+    $('#l-replay').addEventListener('click', playRecorded);
+    $('#watch').addEventListener('click', playRecorded);
+    document.querySelectorAll('.slot').forEach(slot => slot.addEventListener('input', () => clearSlotError(slot)));
     $('#l-stop').addEventListener('click', e => {
       state.stopAsked = true;
       state.abort.abort();

@@ -28,7 +28,8 @@
   <h1>Find where a model's vision <span class="accent">breaks</span>.</h1>
   <p class="lede">People already ask AI models to read gauges, charts and diagrams. Breakpoint shows how hard a picture can get before a model stops reading it correctly, and gives that point a number: its <b>breaking point</b>.</p>
   <div class="hero-actions">
-    <button class="btn primary" id="try">Try it in one click, no key needed</button>
+    <button class="btn primary" id="watch">Watch a model break, no key needed</button>
+    <button class="btn" id="try">See the checker catch a bad image</button>
     <a class="btn link" href="#how">How it works</a>
   </div>
 </section>
@@ -68,7 +69,7 @@
 
 <section class="card" id="models">
   <div class="head"><span class="step">1</span><h2>Choose the models</h2></div>
-  <p class="sub">Pick the AI model to test and paste your own API key for it. Generating and checking images needs no key; only asking a model does. A Gemini key is free from <a href="https://aistudio.google.com/apikey" rel="noopener noreferrer" target="_blank">Google AI Studio</a>. Tick Compare to run two models side by side on identical images.</p>
+  <p class="sub"><b>No key? Skip this step.</b> Drawing and checking images in step 2 and the recorded run in step 3 work without one. To test a model yourself, pick it here and paste your own API key for it. A Gemini key is free from <a href="https://aistudio.google.com/apikey" rel="noopener noreferrer" target="_blank">Google AI Studio</a>. Tick Compare to run two models side by side on identical images.</p>
   <div class="slots">
     <div class="slot" data-slot="0">
       <div class="slot-title"><span class="tag">A</span>Model A</div>
@@ -78,6 +79,7 @@
       <label class="f-id">Model id<input class="model-id" type="text" autocomplete="off" spellcheck="false"></label>
       <label class="f-key">API key<input class="key" type="password" placeholder="Paste your key" autocomplete="off" spellcheck="false"></label>
       <p class="slot-note" role="status"></p>
+      <p class="slot-error" role="alert" hidden></p>
     </div>
     <div class="slot off" data-slot="1">
       <div class="slot-title"><span class="tag b">B</span>Model B
@@ -89,6 +91,7 @@
       <label class="f-id">Model id<input class="model-id" type="text" autocomplete="off" spellcheck="false"></label>
       <label class="f-key">API key<input class="key" type="password" placeholder="Paste your key" autocomplete="off" spellcheck="false"></label>
       <p class="slot-note" role="status"></p>
+      <p class="slot-error" role="alert" hidden></p>
     </div>
   </div>
   <p class="secure"><span class="lock" aria-hidden="true"></span>This site has no API key of its own, so nothing here runs on anyone else's account. A key you enter stays in this tab's memory. It is sent over HTTPS with each question, used for that one call, and never stored or logged. It is gone when you close the tab. The site records anonymous usage: which buttons are used, the task, model name and result, and the visitor's city. It never records keys, images, questions, replies or addresses.</p>
@@ -131,9 +134,13 @@
     <label>Task<select id="l-family"></select></label>
     <label>Images per level<select id="l-batch"><option value="4">4 (quick)</option><option value="8">8 (as in the scorecard)</option></select></label>
     <button class="btn primary" id="l-start">Find breaking point</button>
+    <button class="btn" id="l-replay">Watch a recorded run</button>
     <button class="btn" id="l-stop" hidden>Stop</button>
   </div>
   <p class="hint" id="l-hint"></p>
+  <p class="error" id="l-error" role="alert" hidden></p>
+  <p class="recorded-note" id="l-note" role="status" hidden></p>
+  <div class="ladders" id="l-cols"></div>
   <ul class="legend" aria-label="What the squares mean">
     <li><span class="chip ok" aria-hidden="true">✓</span>correct</li>
     <li><span class="chip no" aria-hidden="true">×</span>wrong</li>
@@ -141,12 +148,9 @@
     <li><span class="chip wait" aria-hidden="true">·</span>being asked now</li>
     <li><span class="chip queued" aria-hidden="true">·</span>waiting its turn</li>
     <li><span class="chip" aria-hidden="true">–</span>stopped by you</li>
-    <li>Each square is one image. Select a square to see the image and the model's full reply.</li>
   </ul>
-  <p class="error" id="l-error" role="alert" hidden></p>
-  <div class="ladders" id="l-cols"></div>
   <div class="detail" id="l-detail" aria-live="polite" hidden>
-    <img id="d-img" alt="Puzzle image for the selected result">
+    <div class="frame" id="d-frame"><img id="d-img" alt="Puzzle image for the selected result"></div>
     <div>
       <p class="caption" id="d-title"></p>
       <p class="question" id="d-question"></p>

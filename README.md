@@ -156,7 +156,7 @@ MIT licence.
 
 ## Live demo
 
-The demo at https://breakpoint-vision.vercel.app runs the same generator, checker and grader as the benchmark. A visitor can generate a fresh verified image, corrupt it and watch the checker catch the mismatch, ask a model with and without the image, and climb the difficulty ladder to find a model's breaking point, for one model or two side by side. Any vision model can be tested with the visitor's own key: Gemini, OpenAI, Anthropic, OpenRouter, or any OpenAI-compatible endpoint.
+The demo at https://breakpoint-vision.vercel.app runs the same generator, checker and grader as the benchmark. Without a key, a visitor can replay the recorded breaking-point run behind the scorecard (`public/recorded.json`, written by `python -m vtf.recorded`; the images are redrawn from the recorded seed), generate a fresh verified image, corrupt it and watch the checker catch the mismatch. With a key, a visitor can ask a model with and without the image, and climb the difficulty ladder to find a model's breaking point, for one model or two side by side. Any vision model can be tested with the visitor's own key: Gemini, OpenAI, Anthropic, OpenRouter, or any OpenAI-compatible endpoint.
 
 Run it locally with `python dev_server.py` and open http://localhost:8000. The demo needs only `requirements.txt`. Two optional environment variables set the per-visitor hourly limits: `REQUESTS_PER_HOUR` (default 3000, every request) and `ASKS_PER_HOUR` (default 600, model calls).
 

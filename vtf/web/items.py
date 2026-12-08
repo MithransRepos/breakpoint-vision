@@ -3,6 +3,10 @@
 An item is named by (family, level, seed, index). Generation is deterministic,
 so the server rebuilds the same verified image on every request and keeps no
 state between requests.
+
+An item marked `recorded` is drawn from the seed stream of the breaking-point
+search (vtf/adaptive.py) instead of the live one. That is how the page shows
+the images of the recorded run in public/recorded.json without storing them.
 """
 from __future__ import annotations
 
@@ -35,14 +39,19 @@ class ItemRef:
     level: int
     seed: int
     index: int
+    stream: str = "live"
 
     @classmethod
     def parse(cls, data: dict) -> "ItemRef":
         family = data.get("family")
         if not isinstance(family, str) or family not in FAMILIES:
             raise ApiError("Unknown task.")
+        recorded = data.get("recorded", False)
+        if not isinstance(recorded, bool):
+            raise ApiError("'recorded' must be true or false.")
         return cls(family, _whole_number(data, "level", 1, FAMILIES[family].max_level),
-                   _whole_number(data, "seed", 0, MAX_SEED), _whole_number(data, "index", 0, MAX_INDEX))
+                   _whole_number(data, "seed", 0, MAX_SEED), _whole_number(data, "index", 0, MAX_INDEX),
+                   "adaptive" if recorded else "live")
 
 
 @dataclass(frozen=True)
@@ -81,7 +90,7 @@ def _data_url(png: bytes) -> str:
 def build_item(ref: ItemRef) -> Item:
     """Generate one verified item. The same reference always gives the same image."""
     try:
-        scene, _, rejects = make_scene(ref.family, ref.level, ref.seed, "live", ref.index)
+        scene, _, rejects = make_scene(ref.family, ref.level, ref.seed, ref.stream, ref.index)
     except RuntimeError:
         raise ApiError("No unambiguous image could be generated for this request. Try again.", 503) from None
     img, question, style = render_variant(ref.family, scene, "base")
